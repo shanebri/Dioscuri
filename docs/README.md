@@ -26,6 +26,7 @@ The root [README](../README.md) is the entry point for users.
 - [PS/2 receive and board results](ps2.md)
 - [ARCNET transmitter, receiver and token node](protocols/arcnet.md)
 - [E1 line coding (HDB3) over both engines](protocols/e1-hdb3.md)
+- [RP2040 `.pio` converter specification](pio_converter.md)
 - [Opt-in USB low-speed SETUP/ACK bench](usb_ls_setup_ack.md)
 - [Dual-engine stress, recovery and concurrent UART/SPI campaign](../tools/bringup/EXTENDED.md)
 - [FPGA v2 implementation attempts and timing headroom](fpga_bringup_v2_20261101.md)
