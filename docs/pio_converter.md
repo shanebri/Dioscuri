@@ -50,7 +50,7 @@ verdict `needs_edits` or `cannot_run` respectively.
 
 | Topic | RP2040 | Dioscuri | Handling |
 | --- | --- | --- | --- |
-| Side-set | up to 5 bits | one bit, always optional, 3 delay bits | one value bit maps; more is `needs_edits` |
+| Side-set | up to 5 bits | one bit, always optional, 3 delay bits | one value bit maps; more follows Amendment 2 |
 | Delay with side-set | up to 15 (1 bit, not optional) | up to 7 | split into added NOPs without changing when any effect or sample occurs |
 | JMP target | 5-bit absolute | paged, 64 words | lay out so no jump crosses a page, otherwise report |
 | Autopull | OSR refills in the background | refills at the OUT | flag programs that can observe the difference, such as `mov x, osr` or `jmp !osre` |
@@ -128,10 +128,47 @@ Other corrections:
 - Constant `pio_sm_exec` SET instructions issued before the state machine is
   enabled become initial X, Y, pin or direction state.
 
+## Amendment 2: side-set on more than one pin
+
+The chip side-sets one pin per instruction. A program with two or more side-set
+value bits runs only if the other bits can be driven by something else on the
+same tick. The converter keeps one bit on the hardware side-set and carries the
+rest with these rewrites. A bit needs a write only at an instruction that some
+incoming control-flow edge, or the start state, reaches with a different value.
+
+| Rule | Applies when | Rewrite |
+| --- | --- | --- |
+| A. Free slot | the instruction is a NOP | becomes `set pins, v`, with the hardware bit on `side` |
+| B. Move the operation | its operation is invisible on the pins, it has a delay of at least 1, and it cannot stall on anything but TX | `set pins, v side s`, then the operation one tick later with one less delay |
+| C. Cleared by OUT | the operation is `out pins, n` and the bit is 0 there | place the pin directly above the OUT group and widen the OUT window, since OUT writes zero above `n` |
+| D. Loop entry | a `jmp x--` or `jmp y--` that targets itself, entered from an instruction with spare delay | test and decrement during that delay, then enter through a `set pins, v side s` that stands for the first pass |
+
+Rule C needs every pin-group OUT in the program to have that bit at 0 and `n` no
+wider than the RP2040 group, and no MOV PINS or OUT PINDIRS. Rule D, with `T` the
+tick at which the loop starts: the decrement runs at `T-2`; if X was nonzero a NOP
+leads into the SET at `T` and then the loop; if X was zero a jump leads to a second
+copy of the SET. Where the zero case has no free fall-through, the loop's successor
+is duplicated and the jump back uses the last tick of the successor's delay.
+Both paths must take exactly `X + 1` ticks and leave X as the RP2040 would.
+
+The operations never moved are those a tick can expose: pin reads and writes, WAIT,
+`jmp pin`, IRQ, PUSH, autopush, nonblocking PULL, EXEC and computed jumps.
+
+Required behavior: pins, directions and IRQ flags stay tick-exact, with no new
+tolerance. A moved PULL or OUT may consume its TX word one tick later, so the
+program carries `tx_service`. Under starvation the elided traces stay identical,
+which also preserves every minimum time the original guaranteed.
+
+The search tries each side-set bit as the hardware bit and prefers a result with
+fewer added words. If no assignment is exact, or the program uses SET on pins or
+directions itself, or side-set pins overlap another output group, the verdict
+stays `needs_edits` and names the instruction and bit that failed. Side-set of
+directions follows the same rules with `set pindirs` and pads.
+
 ## Not in version 1
 
 Running the mass campaign, downloading programs, pairing two state machines
-across both engines, splitting multi-bit side-set, and RP2350 programs.
+across both engines, and RP2350 programs.
 
 ## Fixtures
 
