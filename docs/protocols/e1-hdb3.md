@@ -72,3 +72,60 @@ All checks use package pins only.
 - Framing, CRC-4 and alarm bits are the host's job. The chip does not find frame alignment.
 - Tests use digital pulses. A real line needs a G.703 transformer, driver and comparators.
 - The clock must be 49.152 MHz.
+
+## Results
+
+| Program | Words | Runs on 0x21 | Engine |
+| --- | ---: | --- | --- |
+| [e1_encode](../../examples/e1_encode.asm) | 32 | Yes | Transmit, engine 0 |
+| [e1_drive](../../examples/e1_drive.asm) | 2 | Yes | Transmit, engine 1 |
+| [e1_sample](../../examples/e1_sample.asm) | 12 | Yes | Receive, engine 0 |
+| [e1_decode](../../examples/e1_decode.asm) | 61 | No, needs 64-word IMEM | Receive, engine 1 |
+
+Both directions also need the engine link. All run at 2.048 Mbit/s with a 49.152 MHz clock.
+
+| Level | E1 tests | Evidence |
+| --- | --- | --- |
+| Reference model against RTL | Every clock of every test | `test/test_e1.py` `Bench.tick` |
+| RTL, 64-word IMEM and engine link | 8 of 8 | `python test/run.py --imem64 --engine-link` |
+| Exact gate netlist `fe6faacc` | 8 of 8 | Functional simulation, no back-annotated delays |
+| FPGA board or real line | Not run | |
+
+The reference model had no engine link. It was added to `tools/pio_reference.py` for these tests.
+There is no concurrency case, because each direction uses both engines.
+
+### Receive margins
+
+Sweep of `e1_sample` in the reference model, 12 random streams of 1,500 bits per point.
+Jitter is uniform and independent on each edge, not sinusoidal.
+
+| Sweep | All 12 streams correct | First point with errors |
+| --- | --- | --- |
+| Pulse width, no jitter | 40 to 360 ns | None found |
+| Edge jitter, peak to peak | Up to 120 ns (0.25 UI) | 140 ns |
+| Rate error with 98 ns jitter | -0.1% to +1% | -0.5% and +2% |
+
+The rate requirement is +/-50 ppm (0.005%).
+
+### What the chip lacks for E1
+
+- No CRC hardware, so CRC-4 multiframing is left to the host.
+- No XOR or compare against a constant, so the chip cannot search for frame alignment.
+  The host finds the frame alignment word in the received bit stream.
+- Line coding uses both engines, so E1 is one direction at a time.
+- `e1_decode` uses 61 of 64 words.
+
+## Using it
+
+[tools/e1.py](../../tools/e1.py) builds frames and FIFO words. Set the registers as each source
+file's header states, set `LINK_MODE` (selector `0x1F`) to 1 with both engines stopped, and
+start both engines with one group START.
+
+- Reset leaves `uo[0]` high. For transmit, give engine 1 ownership of `uo[1:0]`, write its
+  `PINS` to 0, then enable the line driver.
+- The host must average one 32-bit word every 15.6 us.
+- The transmitter holds its last 15 or fewer symbols, and up to three zeros, until more data
+  arrives. A real line never stops, so keep sending.
+- Received bit 31 of the first word is the first mark seen. Bytes are not aligned to the frame.
+- IRQ0 on engine 1 is a code violation and IRQ1 is loss of signal. If the host stops reading,
+  the sampler drops symbols and sets DEBUG2 on engine 0.

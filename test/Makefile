@@ -56,7 +56,7 @@ export PIO_IMEM_ADDR_W := $(if $(filter yes,$(IMEM64)),6,5)
 ifeq ($(IMEM64),yes)
 COCOTB_TEST_MODULES := $(COCOTB_TEST_MODULES),test_imem64,test_arcnet
 ifeq ($(ENGINE_LINK),yes)
-COCOTB_TEST_MODULES := $(COCOTB_TEST_MODULES),test_imem64_link
+COCOTB_TEST_MODULES := $(COCOTB_TEST_MODULES),test_imem64_link,test_e1
 endif
 endif
 

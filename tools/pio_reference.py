@@ -331,7 +331,8 @@ class Engine:
 
     def step(self, inputs: int = 0, *, enabled: bool = True, control: int = 0,
              word_write: tuple[int, int] | None = None, irq_clear: int = 0,
-             debug_clear: int = 0, rx_read: bool = False) -> None:
+             debug_clear: int = 0, rx_read: bool = False,
+             link_pop: bool = False, link_push: int | None = None) -> None:
         """Advance one edge. Live host effects and CPU attempts use old FIFO/IRQ state."""
         self.last_attempt = None
         was_running = self.running
@@ -365,7 +366,7 @@ class Engine:
                 else:
                     instruction = self.instruction()
                     injected = self.pending_exec is not None
-                    effects = self.evaluate(instruction, inputs, rx_read)
+                    effects = self.evaluate(instruction, inputs, rx_read or link_pop)
                     self.last_attempt = instruction, injected, effects
                     if effects.fault:
                         self.running, self.fault = False, True
@@ -416,6 +417,10 @@ class Engine:
                     self.rx.popleft()
                 else:
                     self.debug |= 2
+            if link_pop:
+                self.rx.popleft()
+            if link_push is not None:
+                self.tx.append(link_push)
             if effects.push_rx is not None:
                 self.rx.append(effects.push_rx)
             self.debug |= effects.debug
@@ -480,6 +485,9 @@ class Chip:
 
     engines: tuple[Engine, Engine] | None = None
     imem_addr_w: int = field(default=5, kw_only=True)
+    # ENABLE_ENGINE_LINK builds: selector 0x1F moves engine 0 RX to engine 1 TX.
+    link_capable: bool = field(default=False, kw_only=True)
+    link: bool = False
     banks: tuple[Bank, Bank] = field(default_factory=lambda: (Bank(), Bank()))
     selected: int = 0
     owner: int = 0
@@ -506,6 +514,10 @@ class Chip:
         common = {0x1a: 0x50490102, 0x1b: self.owner, 0x1c: 0, 0x1e: self.selected}
         if selector in common:
             return common[selector]
+        if self.link_capable and selector == 0x1f:
+            return (1 << 31) | self.link
+        if self.link and selector == 9 and self.selected == 0:
+            return 0
         return self.engines[self.selected].read_word(selector)
 
     def pins(self, ui: int = 0, *, ena: bool = True, rst_n: bool = True) -> Pins:
@@ -523,7 +535,7 @@ class Chip:
         """Sample external pins at a rising edge and return settled output pins."""
         if not rst_n:
             a, b = self.engines
-            self.__init__(imem_addr_w=self.imem_addr_w,
+            self.__init__(imem_addr_w=self.imem_addr_w, link_capable=self.link_capable,
                           engines=(Engine(imem=a.imem, imem_addr_w=self.imem_addr_w),
                                    Engine(imem=b.imem, imem_addr_w=self.imem_addr_w)))
             return self.pins(ui, ena=ena, rst_n=rst_n)
@@ -544,7 +556,7 @@ class Chip:
             if address in DATA_BYTES:
                 if address == 6:
                     bank.snapshot = self.read_word(bank.selector)
-                    events[index]["rx_read"] = bank.selector == 9
+                    events[index]["rx_read"] = bank.selector == 9 and not (self.link and index == 0)
                 return bits(bank.snapshot, DATA_BYTES.index(address) * 8, 8)
             return {8: engine.pc, 11: engine.levels, 12: engine.irq, 13: engine.debug,
                     14: self.inputs(index), 15: 0x22 if self.imem_addr_w == 6 else 0x21}.get(address, 0)
@@ -578,6 +590,19 @@ class Chip:
         else:
             self.transport = Transport()
 
+        # The transfer uses queue levels from before this edge. A FIFO clear on
+        # either engine inhibits it.
+        a, b = self.engines
+        cleared = any(events[i].get("control", 0) & FIFO_CLEAR and
+                      (events[i]["control"] & (STOP | ABORT) or not engine.running)
+                      for i, engine in enumerate(self.engines))
+        if ena and self.link and not cleared and a.rx and len(b.tx) < FIFO_DEPTH:
+            events[0]["link_pop"] = True
+            events[1]["link_push"] = a.rx[0]
+        if mode_write := events[0].pop("link_mode", events[1].pop("link_mode", None)):
+            requested, = mode_write
+            if not (a.running or b.running or a.rx or b.tx):
+                self.link = requested
         for index, engine in enumerate(self.engines):
             engine.step(self.inputs(index), enabled=ena, **events[index])
         self._history.append(self.sync >> 2)
@@ -602,5 +627,7 @@ class Chip:
                 commands = (START, STOP, RESUME, ABORT, FIFO_CLEAR, CLEAR_ERRORS)
                 events[index]["control"] = sum(command for pos, command in enumerate(commands)
                                                 if value & (1 << (2 * pos + index)))
-        elif selector not in (0x1a, 0x1d, 0x1e):
+        elif selector == 0x1f and self.link_capable:
+            events[self.selected]["link_mode"] = (bool(value & 1),)
+        elif selector not in (0x1a, 0x1d, 0x1e) and not (self.link and selector == 8 and self.selected == 1):
             events[self.selected]["word_write"] = selector, value
