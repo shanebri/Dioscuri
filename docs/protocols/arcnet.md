@@ -1,7 +1,8 @@
 # ARCNET (ATA 878.1) on revision 0x22
 
-Status: specification, written before the firmware. Results are added below the
-pass criteria once they exist.
+Status: simulated on RTL and on the exact qualified gate netlist. Not yet run on
+a board or on a real ARCNET bus. Everything down to [Results](#results) was committed
+before the firmware (`a905f12`).
 
 ARCNET is a 2.5 Mbit/s token-passing network. It was not a target when the chip
 was designed, and the qualified ASIC is not changed for it. Its symbol time is 400 ns, exactly 20
@@ -84,3 +85,62 @@ All checks use package pins only.
   The host must detect a silent network and restart it.
 - Tests use a digital line model. A real bus needs an ARCNET transceiver, and the
   analogue levels are not covered.
+
+## Results
+
+| Program | Words | Runs on 0x21 | Rate |
+| --- | ---: | --- | --- |
+| [arcnet_tx](../../examples/arcnet_tx.asm) | 24 | Yes | 2.5 Mbit/s, exact |
+| [arcnet_rx](../../examples/arcnet_rx.asm) | 32 | Yes | 2.5 Mbit/s |
+| [arcnet_node](../../examples/arcnet_node.asm) | 64 | No, needs 64-word IMEM | 2.5 Mbit/s, exact |
+
+The "Runs on 0x21" column is by program size and ISA. The tests use the 0x22 build.
+
+| Measurement | Result | Requirement |
+| --- | ---: | ---: |
+| Token turnaround, two nodes sharing a line | 633 to 635 clocks (12.66 to 12.70 us) | 12.0 to 13.6 us |
+| Broadcast end to token | 799 clocks (15.98 us) | 15.6 to 200 us |
+| Longest packet, 516 ISUs | No gap between symbols | Continuous |
+
+| Level | ARCNET tests | Evidence |
+| --- | --- | --- |
+| Reference model against RTL | Every clock of every test | `test/test_arcnet.py` `Bench.tick` |
+| RTL, 64-word IMEM and engine link | 11 of 11 | `python test/run.py --imem64 --engine-link` |
+| Exact gate netlist `fe6faacc` | 11 of 11 | Functional simulation, no back-annotated delays |
+| FPGA board or real bus | Not run | |
+
+### Jitter
+
+The standard allows 50 ns of cumulative jitter within an ISU at the receiver.
+Tested spacing error between any two pulses:
+
+| Receive pulse width | arcnet_rx | arcnet_node |
+| --- | ---: | ---: |
+| 100 ns | 20 ns | 20 ns |
+| 150 ns and 200 ns | 50 ns | 40 ns |
+
+So `arcnet_rx` meets the 50 ns figure when the transceiver delivers pulses of at least
+150 ns. `arcnet_node` stops 10 ns short of it. In a model sweep at 50 ns it missed 5 of 150
+tokens. Check the pulse width of the chosen transceiver before a bus test.
+
+### What the chip lacks for ARCNET
+
+- No CRC hardware, so the host computes the FCS and the receiver passes it on unchecked.
+- `arcnet_node` fills all 64 words. It has no room for the FBE/ACK/PAC handshake,
+  so in that program data is broadcast only. Directed packets use
+  `arcnet_tx` with `arcnet_rx` and a host that answers within TRP.
+- `arcnet_node` checks one empty symbol after a token, where the standard asks for nine.
+  `arcnet_rx` checks all nine.
+- If the FIFO runs dry in the middle of a frame, the transmitter pauses and the frame is
+  corrupted. Keep up with one byte every 220 clocks.
+
+## Using it
+
+[tools/arcnet.py](../../tools/arcnet.py) builds frames, FIFO words and register values.
+Reset leaves `uo[0]` high and the other outputs low, which reads as an active pulse. Write `PINS`
+with both pulse outputs high before enabling a transceiver, then set PINCTRL, SHIFTCTRL and
+EXECCTRL as each source file's header states.
+
+For a two-node ring, give engine 1 ownership of its two outputs, start one node at
+`LAUNCH` and the other at `ATTACH`, and issue one group START. IRQ0 on each engine
+shows that it has taken a token.

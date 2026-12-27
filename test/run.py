@@ -84,7 +84,7 @@ def main():
         artifact_dir = test_dir
     if args.imem64:
         defines["IMEM64_RTL"] = 1
-        modules += ",test_imem64"
+        modules += ",test_imem64,test_arcnet"
         if args.engine_link:
             modules += ",test_imem64_link"
             build_dir = test_dir / "sim_build" / "imem64_engine_link_rtl"

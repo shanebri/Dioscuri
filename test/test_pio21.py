@@ -151,7 +151,8 @@ async def assembler_revision_and_checked_examples(dut):
     assert {int(k):v for k,v in metadata['dividers'].items()}==i2c_driver.DIVIDERS
     assert metadata['commands']==dict(bits=i2c_driver.BITS,start=i2c_driver.START,low=i2c_driver.LOW,stop=i2c_driver.STOP)
     for source in (root/'examples').glob('*.asm'):
-        assert assemble(source.read_text())==[int(w,16) for w in source.with_suffix('.hex').read_text().split()]
+        words=[int(w,16) for w in source.with_suffix('.hex').read_text().split()]
+        assert assemble(source.read_text(),imem64=len(words)>32)==words
     assert assemble('out pindirs, 32\nset pindirs, 31\nwait 1, gpio, 5')==[0x6080,0xe09f,0x2085]
     for bad in ('set null, 1','mov pindirs, x','in pindirs, 1','wait 1, gpio, 6','wait 0, pin, 31','out pindirs, 0'):
         try: assemble(bad)
