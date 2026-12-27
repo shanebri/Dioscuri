@@ -58,3 +58,54 @@ All checks use package pins only.
 - Four clocks a bit leaves little room for jitter. The limit will be measured.
 - The clock sets the sample rate. There is no sample clock recovery for the audio side.
 - Tests use digital signals, not an optical link or a real audio interface.
+
+## Results
+
+| Program | Words | Runs on 0x21 | Engine |
+| --- | ---: | --- | --- |
+| [adat_frame](../../examples/adat_frame.asm) | 22 | Yes | Transmit, engine 0 |
+| [adat_line](../../examples/adat_line.asm) | 5 | Yes | Transmit, engine 1 |
+| [adat_sample](../../examples/adat_sample.asm) | 26 | Yes | Receive, engine 0 |
+| [adat_deframe](../../examples/adat_deframe.asm) | 32 | Yes | Receive, engine 1 |
+
+Both directions also need the engine link. All run at 12.288 Mbit/s with a 49.152 MHz clock.
+
+| Level | ADAT tests | Evidence |
+| --- | --- | --- |
+| Reference model against RTL | Every clock of every test | `test/test_adat.py`, `test/test_coax.py` `Bench.tick` |
+| RTL, 64-word IMEM and engine link | 6 of 6 | `python test/run.py --imem64 --engine-link` |
+| Exact gate netlist `fe6faacc` | @GATE@ | Functional simulation, no back-annotated delays |
+| FPGA board or optical link | Not run | |
+
+### Receive margins
+
+Sweep of `adat_sample` in the reference model: 10 random streams of 8 frames per point.
+
+| Sweep | All 10 streams correct | First point with errors |
+| --- | --- | --- |
+| Edge jitter, either side of nominal | up to 10 ns (an eighth of a bit) | 11 ns |
+| Rate error | -2% to +2% | -5% and +3% |
+
+The rate requirement is +/-100 ppm (0.01%).
+
+### What the chip lacks for ADAT
+
+- Four clocks a bit is one instruction per quarter bit, so the sampler has no majority
+  vote or digital PLL. An edge more than a quarter bit out of place is misread.
+- No XOR: NRZI is made with `mov y, ~y` on transmit and two copies of the loop on receive.
+- One direction at a time, because each direction uses both engines.
+
+## Using it
+
+[tools/adat.py](../../tools/adat.py) builds FIFO words. Set the registers as each source
+file's header states, set `LINK_MODE` (selector `0x1F`) to 1 with both engines stopped,
+and start both engines with one group START.
+
+- Transmit: give engine 1 ownership of `uo[0]` and write its `PINS` to 0. The host supplies
+  nine words a frame, one every 2.3 us on average. If it falls behind, the line stops
+  changing and the far end loses sync.
+- Receive: the host reads nine words a frame. The user word has bit 0 set; samples have
+  bits 7..0 zero. If the host falls behind, both engines stall and bits are lost. The
+  deframer finds the next sync by itself; the frame it was in is damaged.
+- There is no error flag. A cut frame shows as fewer than nine words. ADAT has no checksum, so
+  a misread bit can pass unnoticed.
