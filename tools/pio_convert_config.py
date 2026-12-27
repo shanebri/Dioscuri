@@ -333,7 +333,9 @@ def configure(p, blocks, overrides, issue):
         issue("sync", lines["sync_bypass"], "Input synchronizer bypass is unavailable")
     windows = _apply_sets(p, sets, c, overrides)
     if any(c[key] for key in ("initial_isr", "initial_x", "initial_y")) and (
-        c["entry"] or meta["origin"] > 0
+        meta["origin"] > 0
+        or c["entry"]
+        and not (meta["sideset"] and meta["sideset"]["size"] - meta["sideset"]["optional"] > 1)
     ):
         issue("preload", p.line, "Register preload requires reset PC 0 for RESUME")
     missing = {k for k, v in c.items() if v is None and k not in RATE}
@@ -414,7 +416,7 @@ def _allocate(groups, inputs, pads, levels):
     }
 
 
-def route(p, instructions, c, missing, issue, initial_windows):
+def route(p, instructions, c, missing, issue, initial_windows, plan=None):
     ss = p.meta["sideset"]
     outputs, inputs, pads, groups = set(), set(), set(), []
     windows, reads, width = {}, {}, 0
@@ -440,6 +442,9 @@ def route(p, instructions, c, missing, issue, initial_windows):
                 required.add("in_base")
                 first.setdefault("in", line)
             reads[line] = i
+    if plan:
+        windows["side"] = ss["pindirs"]
+        first.setdefault("side", p.locations[".side_set"])
     if width:
         required.add("in_base")
     if width > 6:
@@ -464,7 +469,13 @@ def route(p, instructions, c, missing, issue, initial_windows):
         pins = range(base, base + count)
         if base + count > 30:
             issue("wrap_gpio", first[group], f"{group} window crosses GPIO 29 or wraps")
-        groups.append((True, pins))
+        if plan and group == "side":
+            groups.append((True, [base + plan.hardware]))
+            groups.append((True, [base + bit for bit in plan.order]))
+        elif plan and group == "out" and plan.clear:
+            groups.append((True, [*pins, *(c["side_base"] + bit for bit in plan.clear)]))
+        else:
+            groups.append((True, pins))
         outputs.update(pins)
         if direction:
             pads.update(pins)
@@ -528,9 +539,18 @@ def route(p, instructions, c, missing, issue, initial_windows):
     route = 1
     for group, shift, count_shift in (("out", 1, 5), ("set", 9, 13), ("side", 20, None)):
         if group in windows and (group == "side" or c[group + "_count"]):
-            route |= mapping[c[group + "_base"]]["output"] << shift
+            base = c[group + "_base"]
+            if plan and group == "side":
+                base += plan.hardware
+            route |= mapping[base]["output"] << shift
             if count_shift:
-                route |= c[group + "_count"] << count_shift
+                count = c[group + "_count"]
+                if plan and group == "out":
+                    count += len(plan.clear)
+                route |= count << count_shift
+    if plan:
+        route |= mapping[c["side_base"] + plan.order[0]]["output"] << 9
+        route |= len(plan.order) << 13
     if width:
         route |= mapping[c["in_base"]]["input"] << 17
     if "jmp_pin" in required:

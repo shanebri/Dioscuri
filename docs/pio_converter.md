@@ -191,6 +191,7 @@ python3 tools/pio_convert.py test/fixtures/pico_examples/*.pio -o "$run" --summa
 python3 tools/pioasm.py "$run/blink/blink.asm" --imem64 --origin 0 -o "$run/rebuilt.hex"
 cmp "$run/blink/blink.hex" "$run/rebuilt.hex"
 python3 -m pytest -q test/test_pio_convert*.py
+python3 test/run_pio_convert_rtl.py
 ```
 
 Without `--summary`, stdout is a JSON array of reports. With `-o DIR`, files
@@ -204,6 +205,18 @@ applies. Each service requirement carries a `code`, a one-based source
 the distinct condition codes, for example `[if rx_service, irq_service]`.
 A successful analysis exits zero even when some programs need edits.
 File errors and invalid sidecar structure give a nonzero exit.
+
+A successful multi-bit assignment adds a `sideset` object. `hardware_bit`
+and the entries in `set_bits` and `out_clear_bits` are zero-based RP
+side-set bit numbers. The lists follow physical lane order. `lines`
+identifies each source line and the rule for each software-driven bit.
+`hold` means the incoming state already suffices or optional side-set is
+absent. `added_words` includes all branches and copies. Use the report's
+actual `layout` and `pin_map` to load and wire the result.
+
+The RTL command needs Icarus and cocotb. It reads the release source list
+from `info.yaml` and creates a fresh `test/output/pio_convert_rtl.*`
+directory for the build and results.
 
 Only runs verdicts produce firmware by default. An explicit `--force` writes
 a diagnostic image when encodable. Its filenames include `.forced`, the
@@ -304,6 +317,50 @@ the [Dioscuri ISA](isa.md) and [host register map](info.md).
   actual branch word. Direct JMP operands are program offsets relocated as
   by the RP loader. Unspecified origin loads at zero. A fixed origin or
   address data with insertion requires review.
+* **Multi-bit side-set.** Try every bit on hardware and select the
+  verified layout with the fewest words, then the fewest widened OUT lanes.
+  The other bits form one contiguous SET window. A forward walk tracks
+  possible pin values or directions and logical OSR counts together,
+  starting at the configured entry and initial latches. It considers
+  both outcomes of conditional jumps and follows wrap. Each SET writes
+  the entire group, including any lanes that keep their previous value.
+  Optional instructions without side-set leave the group alone.
+* **Rules A and B.** A replaces a NOP with SET and preserves its delay.
+  B issues SET on the original tick, then a pin-invisible operation with
+  one less delay tick. This includes register-tested branches. Blocking
+  TX may stall after the SET. A moved PULL or OUT adds `tx_service`.
+  Pin reads and writes, WAIT, JMP PIN, IRQ, PUSH, automatic-push IN,
+  nonblocking PULL, EXEC and computed jumps cannot move.
+* **Rule C.** The zero-filled lanes of OUT PINS can clear side values.
+  Place these lanes first in SET, immediately above the OUT data lanes.
+  All pin OUTs must explicitly request zero there and shift at most the
+  original group width. MOV PINS and OUT PINDIRS exclude this mapping.
+  An additional stall check is necessary. With empty TX and autopull,
+  `nop side 3` followed by `out pins, 1 side 0` clears both RP side
+  bits on the first OUT attempt. A widened Dioscuri OUT leaves the extra
+  lane high until retirement. The converter rejects any edge that could
+  require such a change while stalled. OUT PINS cannot clear directions.
+* **Rule D.** A zero-delay X-- or Y-- self-loop must have one external
+  fall-through predecessor with two delay ticks still free after any
+  rewrite. The test and decrement occur two ticks before the first loop
+  tick. The nonzero path takes a NOP then SET and enters the original
+  self-loop with one fewer iteration. The zero path jumps to another SET
+  and continues at the successor. Both paths take exactly the old counter
+  plus one ticks and leave the counter at `0xffffffff`. A free slot
+  before the successor can hold the second SET. Otherwise a copy of a
+  delayed, single-word, nonbranch successor spends its last delay tick
+  jumping back. Unproved entries and exits require edits.
+* **Final side-set check.** For each candidate a second bounded walk
+  follows the arranged image, using the selected ROUTE, PINS and DIRS
+  values. Each source boundary is identified by an image address and
+  side state, at most 64 × 32 pairs. It checks the expected side state
+  on the first tick and throughout the source instruction's tick budget,
+  explores both paths of every conditional branch and checks the source
+  edges reached, including entry, wrap, self-loops and duplicated code.
+  Stalls repeat idempotent writes. The check reuses the exact pin mapping
+  subsequently emitted. Program SET pin or direction writes, overlapping
+  outputs, injected instructions, computed jumps, unsafe relocation,
+  cross-page branches and excessive image length block conversion.
 * **Computed control flow.** Insertion invalidates computed or injected
   jumps. With preserved layout at zero, OUT PC must be narrow enough to
   stay in the loaded image. MOV PC accepts plain NULL or a proven bounded
@@ -361,8 +418,11 @@ the [Dioscuri ISA](isa.md) and [host register map](info.md).
   Pin SETs use the configured SET window. Mandatory side-set also writes
   zero. The host writes nonzero register preloads while stopped after
   reset, then uses RESUME at PC 0. START would clear them. Dynamic,
-  conditional or post-enable instructions, pre-enable PULL and WAIT, and
-  nonzero entry with register preloads require review.
+  conditional or post-enable instructions and pre-enable PULL and WAIT
+  require review. For register preloads and nonzero source entry, a
+  relocatable multi-bit program with a full-image wrap and no rule D
+  may rotate the image so RESUME at zero enters the requested instruction.
+  Other nonzero preload entries require review.
 * **Wiring.** The allocator searches for contiguous OUT, SET and sampled
   IN windows. WAIT addresses become mapped absolute inputs. Readback,
   PINDIRS and open drain require pads. A pad at output 8 through 11 has
@@ -391,6 +451,21 @@ period preload of 15. The two NEC carrier profiles identify their peer on
 IRQ 7. The I2C instruction table has no standalone initialization profile.
 No example profile supplies a guessed clock.
 
+HUB75 row uses GPIOs 2 through 6 for row data, 7 for LATCH and 8 for
+active-low OEn. Bit 1 stays on hardware. B moves the 27-bit OUT and D
+uses word zero for the second SET. Normal entry and wrap bottom are word
+one. Check the physical OEn level before enabling the panel.
+
+The SDK SPI CS variants still require edits. With two words queued and
+eight-bit autopull, RP2040 prefetches the second word before `jmp !osre`
+and keeps CS low. Dioscuri sees an empty OSR and returns to CS high.
+Both variants have a directed counterexample. Separate tests retain the
+original PIO words with a different host setup, selecting CPOL 0, normal
+synchronized input, manual PULL IFEMPTY, eight-bit thresholds, autopush
+and X = Y = 6. This sends one frame per CS assertion. Both use SCK on
+hardware and B on the PULL. CPHA0 uses C for CS. CPHA1 drives CS
+low through A on the front-porch NOP before the first OUT.
+
 The front-end tests compare all 26 files and 36 programs against the entire
 golden JSON, including disassembly, symbols, code blocks and language
 options. Behavioral tests load original golden words into an independent
@@ -403,22 +478,26 @@ and instruction coverage checks.
   programmed pin levels and directions, electrical data and enables on
   mapped outputs, and every IRQ flag. The separate unjoined UART checks
   also use this comparison.
-* **Conditional runs.** Thirteen profiles run in both fed and starved modes.
+* **Conditional runs.** Fourteen profiles run in both fed and starved modes.
   Fed traces allow at most one extra RP2040 tick, a refill stall on the
   first OUT. No other FIFO stalls are allowed. Starved traces use independent
   random host response gaps and burst lengths. Both machines must encounter
   real backpressure. Only ticks explicitly stalled on PULL, PUSH, autopull
   or autopush are removed. Delay, pin wait, IRQ wait and acknowledgment
   ticks remain. Each machine receives GPIO and host IRQ inputs by its own
-  retained tick index. These profiles preserve instruction addresses, so
-  the comparison also checks PC, delay, scratch registers, shift data and
-  counts, stall reason and IRQ acknowledgment state on each retained tick.
+  retained tick index. Address-preserving programs compare PC, delay,
+  scratch registers, shift data and counts, stall reason and IRQ
+  acknowledgment state on every retained tick. Expanded programs compare
+  source boundaries, account for B's moved register operation and D's
+  early decrement, and require exact pins, directions, IRQ and RX events.
 * **Word accounting.** TX consumption means the instruction first using a
   fresh word, including a PULL barrier acquiring that word. A physical RP
   pop can precede consumption. The harness records that reservation with
   the previous OSR value and count, and compares logical OSR state until
   the consuming instruction. It compares consumed TX and produced RX words
-  at each retained tick. Both modes also compare every physical TX pop
+  at each retained tick. The only TX timing adjustment is a one-tick
+  deferral for a consuming PULL or OUT moved by B. Both modes also
+  compare every physical TX pop
   including those on elided ticks, the complete input sequence, and every
   RX word drained or still queued. Finite traces end with no outstanding
   reservation. Queue occupancies and the wall-clock instant of prefetch
@@ -428,7 +507,12 @@ and instruction coverage checks.
   with 224 accepted in both modes and 32 deliberate exclusions. Mutations
   cover a shortened split, premature wrap and retained MOV/OUT EXEC delays.
   Both service modes must also detect an extra tick, a lost RX word and
-  adjacent RX words exchanged after push signaling.
+  adjacent RX words exchanged after push signaling. An additional 256
+  seeded multi-bit programs include 224 accepted in both modes and 32
+  deliberate exclusions. The suite detects an incorrect SET value, a
+  moved delay off by one, a missing OUT extension and a missed early
+  decrement. It separately corrupts the proposed wrap and OUT width
+  before the static check and requires rejection.
 
 Inputs are already synchronized at each SM edge. Both designs normally
 have two core-clock synchronizer stages. Core-clock periods can differ.
@@ -437,4 +521,17 @@ asynchronous sampling phases, pre-start reset waveforms, host transport
 timing, same-edge host races, DMA bandwidth or analog behavior. The RP
 model retries a blocked autopush IN atomically and reads the pre-refill
 OSR on ambiguous background races. Such OSR observations are excluded
-from runs verdicts. This evidence covers software models only.
+from runs verdicts.
+
+### Release RTL evidence
+
+The separate cocotb runner builds 64-word IMEM with engine link present.
+The host reads the version and link capability, then loads the converted
+words and reported register values over the package pins. Synthetic 50 MHz
+SM profiles exercise one tick per core clock. Every clock, including reset
+and loading, compares dedicated outputs, bidirectional data and enables with
+the Chip reference. Independent protocol checks decode WS2812 pulses, UART
+frames, PWM duty cycles, SPI CS timing and bits for both clock phases
+under the separate profile, and HUB75 row data, LATCH and OEn durations. This is RTL simulation.
+External devices, gate timing, physical waveforms and service bandwidth
+remain unverified.

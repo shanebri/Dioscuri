@@ -18,6 +18,7 @@ PROFILES = {
     "apa102_mini": dict(**TX, out_right=False, out_base=2, out_count=1, side_base=3, directions=12),
     "clocked_input": dict(**RX, in_right=False, push_threshold=8),
     "differential_manchester_rx": dict(**RX, jmp_pin=2),
+    "hub75_row": dict(autopull=True, out_base=2, out_count=5, side_base=7, directions=508),
     "manchester_tx": dict(**TX, side_base=2, directions=4, entry=4),
     "nec_receive": dict(**RX, jmp_pin=2),
     "pio_serialiser": dict(**TX, out_base=2, out_count=1, directions=4),
@@ -248,6 +249,85 @@ def compare(meta, result, profile, mode, words, stimulus, seed=123, *, stop_at_w
     return a, b
 
 
+def compare_lowered(meta, result, profile, mode, words, stimulus, seed=123, *, preload=(0, 0)):
+    """Use the same two physical stream monitors across length-changing rewrites.
+
+    Compare the logical PC at each source boundary. B postpones one register
+    operation and its exact TX event by one tick. D pre-decrements the counter
+    only during the final two delay ticks of its predecessor.
+    """
+    rp, engine = pair(meta, result, **profile)
+    rp.x, rp.y = preload
+    a = Stream(rp, result.report["pin_map"], mode, seed, words)
+    b = Stream(engine, result.report["pin_map"], mode, seed + 1, words)
+    assert a.outputs() == b.outputs()
+    rows = result.report["sideset"]["lines"]
+    layout = result.report["layout"]
+    moved = {pc for pc, row in enumerate(rows) if "B" in row["bits"].values()}
+    loops = {pc for pc, row in enumerate(rows) if "D" in row["bits"].values()}
+    deferred = None
+    registers = (rp.x, rp.y, rp.isr, rp.shifted_in, rp.osr, rp.shifted_out)
+    previous = a.outputs()
+    changes = 0
+    for tick in range(100000):
+        pc, delay = rp.pc, rp.delay
+        left = a.advance(stimulus)
+        right = b.advance(stimulus)
+        assert (left.outputs, left.irq, left.acknowledging, left.rx, left.stall) == (
+            right.outputs,
+            right.irq,
+            right.acknowledging,
+            right.rx,
+            right.stall,
+        ), ("signal mismatch", tick, left, right)
+        changes += previous != left.outputs
+        previous = left.outputs
+        later = rp.retired in moved
+        if later:
+            assert not delay and deferred is None
+        if deferred is not None:
+            assert delay and left.tx is None
+            expected_tx = deferred
+        elif later and left.tx is not None:
+            assert rp.memory[pc] >> 13 in (3, 4)  # Only OUT and PULL can move TX consumption.
+            expected_tx = None
+        else:
+            expected_tx = left.tx
+        assert right.tx == expected_tx, ("TX timing", tick, left, right)
+        deferred = left.tx if later else None
+        current = (left.x, left.y, left.isr, left.shifted_in, left.osr, left.shifted_out)
+        expected = list(registers if later else current)
+        if pc in loops and delay in (1, 2):
+            counter = 0 if rp.memory[pc] >> 5 & 7 == 2 else 1
+            expected[counter] = (expected[counter] - 1) & 0xFFFFFFFF
+        assert tuple(expected) == (
+            right.x,
+            right.y,
+            right.isr,
+            right.shifted_in,
+            right.osr,
+            right.shifted_out,
+        ), ("register mismatch", tick, left, right)
+        registers = current
+        if not rp.delay:
+            assert not engine.delay_left and layout["source_lines"][engine.pc] == rows[rp.pc]["line"], (
+                "source boundary",
+                tick,
+                left,
+                right,
+            )
+            if len(a.consumed) == len(words) and rp.pc == profile.get("entry", 0):
+                break
+    else:
+        raise AssertionError("did not return to entry after consuming the stream")
+    assert deferred is None and a.produced == b.produced and a.popped == b.popped
+    a.complete(words)
+    b.complete(words)
+    assert a.visited == set(rp.memory) and b.visited == set(range(len(result.words)))
+    assert changes > 5
+    return a, b
+
+
 def fixture_inputs(name, seed):
     rng = random.Random(seed)
     if name.startswith("uart_rx"):
@@ -282,7 +362,7 @@ class ServiceTests(unittest.TestCase):
                 name = result.name
                 checked.add(name)
                 profile = PROFILES[name]
-                tx = profile["fifo_join"] == "tx"
+                tx = profile.get("fifo_join") == "tx" or profile.get("autopull", False)
                 expected = ["tx_service" if tx else "rx_service"]
                 if name == "uart_rx":
                     expected.append("irq_service")
@@ -292,6 +372,13 @@ class ServiceTests(unittest.TestCase):
                     data = [rng.getrandbits(32) if seed else 0x12345678 ^ (i * 0x11111111) for i in range(16)]
                     for mode in ("fed", "starved"):
                         with self.subTest(program=name, mode=mode, seed=seed):
+                            if name == "hub75_row":
+                                counts = [0, 1, 4095] + [w % 63 for w in data]
+                                rows = [(x << 5) | (w & 31) for x, w in zip(counts, data)]
+                                compare_lowered(
+                                    meta, result, profile, mode, rows, fixture_inputs(name, seed), seed
+                                )
+                                continue
                             compare(
                                 meta,
                                 result,

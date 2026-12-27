@@ -10,11 +10,13 @@ __all__ = ["parse", "convert", "convert_file", "Result", "translate_word"]
 
 if __package__:
     from . import pioasm, pio_convert_analysis as analysis, pio_convert_config as config
+    from . import pio_convert_sideset as sideset
     from .pio_convert_frontend import Instruction, decode, parse, read_programs
 else:
     import pioasm
     import pio_convert_analysis as analysis
     import pio_convert_config as config
+    import pio_convert_sideset as sideset
     from pio_convert_frontend import Instruction, decode, parse, read_programs
 
 
@@ -102,7 +104,7 @@ def _execctrl(bottom, top, entry, side):
     )
 
 
-def _layout(p, code, c, waits, report, issue):
+def _layout(p, code, c, waits, report, issue, plan=None):
     ss = p.meta["sideset"]
     enabled = bool(ss)
     origin = max(p.meta["origin"], 0)
@@ -110,10 +112,14 @@ def _layout(p, code, c, waits, report, issue):
     available = not (
         ss
         and ss["size"] - ss["optional"] != 1
+        and not plan
         or "sm" in report["missing"]
         or any(r["code"] == "reserved" for r in report["reasons"])
     )
-    for line, i in zip(p.lines, code):
+    sequence = (
+        zip(p.lines, code) if not plan else ((p.lines[pc], i) for pc, i in zip(plan.source, plan.words))
+    )
+    for line, i in sequence:
         starts.append(origin + len(expanded))
         if i.exec:
             issue("exec_data", line, "EXEC data needs host instruction translation")
@@ -143,7 +149,9 @@ def _layout(p, code, c, waits, report, issue):
         expanded.extend(part)
         source.extend([line] * len(part))
     end = origin + len(expanded)
-    # Valid inputs have at most 32 words, each expands to at most two.
+    if plan:
+        starts = [origin + address for address in plan.starts]
+    # Multi-bit plans have already passed the size and page checks.
     if end > 64:
         raise RuntimeError("unexpected expansion beyond 64 words")
     if len(code) != len(expanded):
@@ -159,19 +167,19 @@ def _layout(p, code, c, waits, report, issue):
         addresses=starts,
         source_lines=source,
         labels={k: (starts[v] if v < len(starts) else end) for k, v in p.labels.items()},
-        wrap_target=starts[p.meta["wrapTarget"]],
-        wrap=(starts + [end])[p.meta["wrap"] + 1] - 1,
+        wrap_target=origin + plan.bottom if plan else starts[p.meta["wrapTarget"]],
+        wrap=origin + plan.top if plan else (starts + [end])[p.meta["wrap"] + 1] - 1,
         entry=starts[c["entry"]],
     )
     targets = {}
     for index, i in enumerate(expanded):
         if i.op != 0:
             continue
-        if i.idx >= len(starts):
+        if not plan and i.idx >= len(starts):
             issue("target", source[index], "Control flow leaves loaded instructions")
             available = False
             continue
-        target = starts[i.idx]
+        target = origin + plan.targets[index] if plan else starts[i.idx]
         if (index + origin) // 32 != target // 32:
             issue("page", source[index], f"JMP from {index + origin} to {target} crosses page")
             available = False
@@ -219,6 +227,8 @@ def _lower(p, blocks, overrides, peers, force):
             report["verdict"] = severity
 
     def require(code, line, message):
+        if code != "irq_service" and any(item["code"] == code for item in report["conditions"]):
+            return
         report["conditions"].append(dict(code=code, line=line, message=message))
 
     for line, message in p.errors:
@@ -228,8 +238,6 @@ def _lower(p, blocks, overrides, peers, force):
     if report["reasons"]:
         return result
     ss = p.meta["sideset"]
-    if ss and ss["size"] - ss["optional"] != 1:
-        issue("side_width", p.locations[".side_set"], "Multiple side-set value bits require edits")
     instructions = [decode(w, ss) for w in p.words]
     for pc, (i, line) in enumerate(zip(instructions, p.lines)):
         if not i.legal():
@@ -288,11 +296,19 @@ def _lower(p, blocks, overrides, peers, force):
     report["manual_barriers"] = (
         c["autopull"] and not refill and result.verdict in order[:2] and not any(i.exec for i in instructions)
     )
-    mapping, waits, regs = config.route(p, instructions, c, missing, issue, initial_windows)
+    plan = None
+    if ss and ss["size"] - ss["optional"] != 1:
+        plan = sideset.search(p, instructions, edges, c, missing, initial_windows, issue, require)
+        if plan:
+            report["sideset"] = plan.report(p)
+    # Reuse exactly the pin assignment and register values checked by the proof.
+    mapping, waits, regs = (
+        plan.routing if plan else config.route(p, instructions, c, missing, issue, initial_windows)
+    )
     report["pin_map"] = mapping
     report["missing"] = sorted(missing)
     report["configuration"] = "incomplete" if missing else "complete"
-    asm, words = _layout(p, instructions, c, waits, report, issue)
+    asm, words = _layout(p, instructions, c, waits, report, issue, plan)
     layout = report["layout"]
     regs["EXECCTRL"] = _execctrl(layout["wrap_target"], layout["wrap"], layout["entry"], bool(ss))
     auto = c["autopull"] and not report["manual_barriers"]
