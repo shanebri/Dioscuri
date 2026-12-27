@@ -74,7 +74,7 @@ Both directions also need the engine link. All run at 12.288 Mbit/s with a 49.15
 | --- | --- | --- |
 | Reference model against RTL | Every clock of every test | `test/test_adat.py`, `test/test_coax.py` `Bench.tick` |
 | RTL, 64-word IMEM and engine link | 6 of 6 | `python test/run.py --imem64 --engine-link` |
-| Exact gate netlist `fe6faacc` | @GATE@ | Functional simulation, no back-annotated delays |
+| Exact gate netlist `fe6faacc` | 6 of 6 | Functional simulation, no back-annotated delays |
 | FPGA board or optical link | Not run | |
 
 ### Receive margins
