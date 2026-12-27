@@ -1,0 +1,4 @@
+{
+  "differential_manchester_rx": {"in_base": 2, "jmp_pin": 2},
+  "differential_manchester_tx": {"side_base": 2, "initial_pins": 0, "initial_dirs": 4}
+}

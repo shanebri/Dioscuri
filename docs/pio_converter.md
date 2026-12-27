@@ -83,6 +83,51 @@ verdict `needs_edits` or `cannot_run` respectively.
 The RP2040 model is our reading of the public documentation, not silicon. A pass
 means agreement between two models. RTL and hardware runs are separate evidence.
 
+## Amendment 1: FIFO service conditions
+
+The first build followed the text above literally and reported 8 of 36 programs
+as running. It rejected most of the rest, including WS2812 and SPI, because the
+RP2040 refills its OSR in the background and has deeper joined FIFOs. Neither
+difference is visible on the pins while the host keeps up, so the rule was
+stricter than the question the converter exists to answer. This amendment
+replaces it. It does not permit a silent difference: each reliance is reported.
+
+A runs verdict (`unchanged` or `converted`) may now carry **conditions**, a list
+in the report and a marker in the summary. Without conditions the original
+tick-exact criterion, including FIFO traffic, still applies.
+
+| Condition | When | What must hold |
+| --- | --- | --- |
+| `tx_service` | autopull may refill, or TX FIFOs are joined | The host keeps TX from running dry. |
+| `rx_service` | RX FIFOs are joined | The host drains RX within four words. |
+| `irq_service` | the program sets or awaits a flag that nothing in the file shares | The host polls, sets or clears that local flag. |
+
+Behavior required under `tx_service` and `rx_service`:
+
+- **Fed.** With service maintained, pins, directions, IRQ flags, consumed TX words
+  and produced RX words match on every tick, except that the RP2040 may spend one
+  extra stalled tick on its first OUT after start, a constant offset afterwards.
+- **Starved.** If service lapses, both machines pass through the same sequence of
+  states with the same data. After removing the ticks in which each machine is
+  stalled on a FIFO, the traces are identical. Only stall lengths differ.
+
+Still `needs_edits` with autopull: reading OSR or testing `!osre`, a nonblocking
+PULL, and writing OSR by MOV where the RP2040 may already have refilled it, since
+that discards a word on one machine only. Also a joined FIFO whose disabled
+opposite queue the program uses. A blocking PULL becomes `PULL IFEMPTY`.
+
+Other corrections:
+
+- Signaling another state machine is `needs_edits`, not `cannot_run`. The chip has
+  two engines and a word link between them, so a manual port may exist.
+- Reading more input bits than the chip has is `needs_edits` when only the unused
+  upper bits differ, since a person can confirm the host ignores them.
+- `cannot_run` is for a requirement with no manual route on this chip.
+- A relative IRQ in a program with no peer resolves as state machine 0 when none is
+  stated, and the report says which flag the host must use.
+- Constant `pio_sm_exec` SET instructions issued before the state machine is
+  enabled become initial X, Y, pin or direction state.
+
 ## Not in version 1
 
 Running the mass campaign, downloading programs, pairing two state machines
@@ -95,3 +140,264 @@ unmodified from `raspberrypi/pico-examples` at
 `0d62f75bafc2c8120d3276c3343d1a9195e909e9`, BSD-3-Clause, license included.
 `golden/*.json` was generated from them by `pioasm` 2.2 built from
 `raspberrypi/pico-sdk` at `079c6f39023649b154152db30f1d781e884879bc`.
+
+## Usage
+
+Run from the repository root with Python 3.11 or later. The converter and both
+models use the standard library. Use a fresh output directory for each run.
+
+```sh
+python3 tools/pio_convert.py test/fixtures/pico_examples/*.pio --summary
+mkdir -p test/output
+run=$(mktemp -d test/output/converter.XXXXXXXX)
+python3 tools/pio_convert.py test/fixtures/pico_examples/*.pio -o "$run" --summary
+python3 tools/pioasm.py "$run/blink/blink.asm" --imem64 --origin 0 -o "$run/rebuilt.hex"
+cmp "$run/blink/blink.hex" "$run/rebuilt.hex"
+python3 -m pytest -q test/test_pio_convert*.py
+```
+
+Without `--summary`, stdout is a JSON array of reports. With `-o DIR`, files
+go in `DIR/<source-stem>/`, named after each program. The JSON report includes
+all findings with one-based source lines, missing values, configuration,
+registers, wiring, load address, label addresses, a source line per emitted
+word and host setup steps where available. Each report has a `conditions`
+array. An empty array on a runs verdict means the original exact comparison
+applies. Each service requirement carries a `code`, a one-based source
+`line` and a `message`. The summary selects one main reason and appends
+the distinct condition codes, for example `[if rx_service, irq_service]`.
+A successful analysis exits zero even when some programs need edits.
+File errors and invalid sidecar structure give a nonzero exit.
+
+Only runs verdicts produce firmware by default. An explicit `--force` writes
+a diagnostic image when encodable. Its filenames include `.forced`, the
+assembly carries a warning and the report sets `forced` to true. It retains the
+negative verdict. There is no substitute word for unresolved instructions,
+unsupported encodings, unmappable WAITs or impossible branches. Check
+`firmware` in the report. Hex files contain only contiguous four-digit words.
+Use `--imem64 --origin N` with the report's `layout.origin` to reassemble them.
+
+### Configuration
+
+By default, `convert_file` looks for `config/<source-stem>.json` beside the
+input. Use `--config PATH` to select a different sidecar for one file. The
+outer keys are exact program names. For example, this is a possible explicit
+profile for `blink.pio` at one million SM ticks per second.
+
+```json
+{
+  "blink": {
+    "set_base": 2,
+    "initial_dirs": 4,
+    "sm_hz": 1000000,
+    "tolerance_ppm": 0
+  }
+}
+```
+
+| Sidecar fields | Meaning |
+| --- | --- |
+| `out_base`, `set_base`, `side_base`, `in_base`, `jmp_pin` | RP2040 GPIO numbers, 0 through 29 |
+| `out_count`, `set_count` | Configured group widths. An OUT shift amount does not specify its pin window. |
+| `in_right`, `out_right`, `autopush`, `autopull` | Booleans. SDK defaults are right shifts with automatic transfers off. |
+| `push_threshold`, `pull_threshold` | 1 through 32, default 32 |
+| `fifo_join` | `"none"` by default, or `"rx"` or `"tx"` |
+| `entry`, `sm` | Entry offset within original program, default zero. Original SM number 0 through 3. Unshared relative IRQs default to SM 0. |
+| `irq_roles` | Object keyed by **resolved** flag number, e.g. `{"4": "host", "7": "cross_sm"}`. Host means polling and setting or clearing a local flag suffices. |
+| `initial_pins`, `initial_dirs`, `open_drain` | Integer masks in RP GPIO numbering, default zero. A direction bit of one enables output. Open drain declares external low-drive/release semantics. |
+| `initial_x`, `initial_y`, `initial_isr` | Optional 32-bit preloads. ISR count starts at zero. Nonzero preloads require reset PC 0 and RESUME. |
+| `sync_bypass` | True if the application depends on bypassing the input synchronizer. |
+| `sm_hz`, `tolerance_ppm` | Requested SM rate and allowed absolute error. Default tolerance is zero. |
+| `clk_sys_hz`, `clkdiv` | Alternative rate input from the original system clock and RP 16.8 divider. Direct `sm_hz` takes precedence. |
+
+The reader applies directives, then recognized C SDK settings, then the
+explicit profile. It handles literal pin groups, shifts, FIFO join, divider,
+simple initial pin masks and entry offsets including generated public labels.
+It associates shared initializers by their default-config calls. It never
+executes C. Runtime expressions, conditional settings and conflicting values
+can require explicit overrides. The recognizer does not expand macros,
+follow arbitrary helper calls, process general C control flow or inspect
+external host code. Review unrecognized setup, pin overrides, injected
+initialization and live program patching. A profile describes a specific
+host contract. Changing it can change the verdict.
+
+An unknown rate leaves `DIVIDER` null and configuration incomplete. Pin
+bindings or settings needed to prove equivalence also prevent a runs verdict
+when missing. For a known rate the converter checks the two neighboring
+integer dividers within 1 through 65535 and selects the smaller absolute
+frequency error. Signed ppm is relative to the request. The clock check
+does not reproduce fractional-divider jitter or establish an external bus rate.
+
+### Library
+
+```python
+from tools.pio_convert import parse, convert, convert_file, translate_word
+
+source = ".program example\npull\nout pins, 1\n"
+metadata = parse(source)
+result, = convert(source, {"example": {
+    "out_base": 2, "out_count": 1, "initial_dirs": 4, "sm_hz": 1000000
+}})
+print(result.verdict, result.report["registers"], result.words)
+```
+
+`parse` returns a pioasm-style dictionary. `convert` and `convert_file` return
+one Result per program. `result.write(directory)` writes that program's files.
+`translate_word(word, sideset=None, *, sm=None, gpio_map=None, in_base=None,
+pc_map=None, pc=None)` converts a single host-provided EXEC word or raises
+ValueError. Use the JSON sideset object, absolute RP GPIO to input index
+mapping, and absolute RP instruction address to Dioscuri address mapping.
+For JMP supply the already-advanced Dioscuri PC. The helper cannot certify
+a data stream, split one injected instruction into two, or infer the required
+pin, shift or IRQ configuration.
+
+## As built in version 1
+
+The semantic references are [RP2040 datasheet chapter 3](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf),
+the SDK [assembler grammar](https://github.com/raspberrypi/pico-sdk/blob/079c6f39023649b154152db30f1d781e884879bc/tools/pioasm/parser.yy),
+the [Dioscuri ISA](isa.md) and [host register map](info.md).
+
+* **Timing and layout.** One optional value bit has JSON size two. One
+  mandatory value bit has size one. Both use Dioscuri optional side-set.
+  A delay of 8 through 15 becomes an instruction with delay 7 followed by
+  a NOP with delay `d - 8`. Stalls keep the first side-set and start the
+  delay only on completion. For unconditional and register-tested JMPs the
+  NOP comes first and carries side-set. Both paths cost `1 + d` ticks.
+  JMP PIN with a long delay requires edits. Labels, entry and wrap bottom
+  point to the first word, wrap top to the last. JMP paging is checked at the
+  actual branch word. Direct JMP operands are program offsets relocated as
+  by the RP loader. Unspecified origin loads at zero. A fixed origin or
+  address data with insertion requires review.
+* **Computed control flow.** Insertion invalidates computed or injected
+  jumps. With preserved layout at zero, OUT PC must be narrow enough to
+  stay in the loaded image. MOV PC accepts plain NULL or a proven bounded
+  ISR. A control-flow analysis propagates a conservative ISR width through
+  OUT ISR, IN, MOV and joins. Bit 5 must be clear. The earlier five-bit
+  OUT PC sentence in the ISA text conflicts with the 0x22 six-bit PC
+  rule and the existing reference tests. The converter uses six bits.
+  MOV/OUT EXEC delay is dropped even in diagnostic images. The instruction
+  stream still requires host translation. Raw reserved encodings including
+  the local HALT pattern are rejected. On RP2040 IRQ CLEAR ignores WAIT,
+  so a raw word with both bits set becomes plain CLEAR.
+* **Autopull and PULL.** Per section 3.5.4.2, an RP2040 OUT starting
+  empty stalls even on the tick that refills OSR. A successful OUT reaching
+  threshold can refill immediately, and other cycles can refill in the
+  background. Dioscuri pulls and shifts together at OUT. The converter
+  follows both branch paths and wrap edges, tracking every reachable pair
+  of instruction and logical shifted-out count. The count starts at 32.
+  Below threshold both machines hold the same data. At or above threshold
+  the RP2040 may already hold the next word. A successful OUT in this state
+  starts counting from zero before adding its width. A blocking PULL resets
+  the count only in this state and maps to PULL IFEMPTY. Below threshold
+  the barrier leaves the current word alone.
+* **Service requirements.** If only explicit PULLs ever fill an empty
+  OSR, the converter disables autopull and the barrier rewrite preserves
+  physical FIFO timing. If autonomous refills are possible, it keeps
+  autopull enabled and requires `tx_service`. A joined queue independently
+  requires service of that direction within the four-word depth. Using
+  the disabled direction requires edits. Under autopull, OSR reads,
+  !OSRE, nonblocking PULL, and MOV OSR at a potentially empty count need
+  edits. MOV OSR below threshold resets the count safely. The analysis
+  also rejects a possible refill with no reachable OUT or PULL consumer.
+* **Starvation counterexamples.** With joined RX, five nonblocking pushes
+  and no reads retain five words on RP2040 and four on Dioscuri. With
+  joined TX, a host filling available space can supply five words on
+  RP2040 and four on Dioscuri. The fifth nonblocking PULL can copy X on
+  Dioscuri. Neither difference produces a stall to elide. Nonblocking
+  transfers that can see different service are excluded. A separate
+  example is `out x, 32` followed by a permanent jump to itself at the
+  next address. With autopull and two supplied words, the RP2040 can pop
+  both and keep the second forever. Dioscuri pops only the first.
+* **IRQ.** Relative addressing adds the SM number modulo four to the
+  low two flag bits and preserves bit 2. A file-wide pass checks for
+  possible sharing before applying the SM 0 default. It considers every
+  possible SM for an unspecified relative operand. A collision across
+  programs or a declared peer requires edits, even with a host override.
+  Separate files need explicit peer information. Local flow analysis checks
+  producers, consumers and pending flags across both branch paths.
+  WAIT 1 IRQ consumes the flag. IRQ WAIT sets once, waits for acknowledgment,
+  then starts its delay. An unpaired signal, external acknowledgment,
+  wait without a producer or declared host role requires `irq_service`.
+  The report names each resolved flag to service by polling between ticks.
+* **Setup instructions.** Straight-line pre-enable `pio_sm_exec` SETs
+  with literal operands initialize X, Y, pins or directions. The reader
+  recognizes `pio_encode_set` and plain SET words with zero timing bits.
+  Pin SETs use the configured SET window. Mandatory side-set also writes
+  zero. The host writes nonzero register preloads while stopped after
+  reset, then uses RESUME at PC 0. START would clear them. Dynamic,
+  conditional or post-enable instructions, pre-enable PULL and WAIT, and
+  nonzero entry with register preloads require review.
+* **Wiring.** The allocator searches for contiguous OUT, SET and sampled
+  IN windows. WAIT addresses become mapped absolute inputs. Readback,
+  PINDIRS and open drain require pads. A pad at output 8 through 11 has
+  input index six lower. Windows crossing GPIO 29 or wrapping do not
+  silently clip. MOV from PINS and IN PINS wider than six bits require
+  edits to confirm which upper bits can be discarded. Independent hard
+  pin-capacity failures still apply. Use external pull-ups
+  for open drain. SDK OE inversion needs its own review. Dedicated outputs
+  drive 0x01 at reset, pads reset released with high data latches. Program
+  PINS and OD before DIRS while stopped. The allocator prefers matching
+  dedicated reset levels, but equivalence starts after host setup. Check
+  the reset interval and any driver-enable transients separately.
+
+### Evidence and limits
+
+The fixtures use explicit test profiles. Single-pin examples use GPIO 2.
+Data and clock pairs use GPIOs 2 and 3, as do the quadrature inputs.
+SPI uses MOSI 2, MISO 3, SCK 4, optional CS 5 and eight-bit transfers.
+Its SDK synchronizer bypass and GPIO overrides still require review.
+WS2812 uses 24-bit RGB and the parallel profile uses four outputs starting
+at GPIO 2. The DAC drives GPIOs 2 through 6. The APA102 RGB555 alternative
+has no C initializer. Its profile selects right shifts, manual pulls, the
+data and clock pair and full brightness, loading 255 into ISR as described
+in the source comment and Y as read by `in y, 8`. PWM uses an explicit
+period preload of 15. The two NEC carrier profiles identify their peer on
+IRQ 7. The I2C instruction table has no standalone initialization profile.
+No example profile supplies a guessed clock.
+
+The front-end tests compare all 26 files and 36 programs against the entire
+golden JSON, including disassembly, symbols, code blocks and language
+options. Behavioral tests load original golden words into an independent
+RP2040 model and emitted words into the six-bit Engine. Every qualifying
+fixture runs directed stimulus and two seeded random traces with progress
+and instruction coverage checks.
+
+* **Unconditional runs.** Nine profiles use the original comparison.
+  Every SM tick must match, including physical FIFO events and contents,
+  programmed pin levels and directions, electrical data and enables on
+  mapped outputs, and every IRQ flag. The separate unjoined UART checks
+  also use this comparison.
+* **Conditional runs.** Thirteen profiles run in both fed and starved modes.
+  Fed traces allow at most one extra RP2040 tick, a refill stall on the
+  first OUT. No other FIFO stalls are allowed. Starved traces use independent
+  random host response gaps and burst lengths. Both machines must encounter
+  real backpressure. Only ticks explicitly stalled on PULL, PUSH, autopull
+  or autopush are removed. Delay, pin wait, IRQ wait and acknowledgment
+  ticks remain. Each machine receives GPIO and host IRQ inputs by its own
+  retained tick index. These profiles preserve instruction addresses, so
+  the comparison also checks PC, delay, scratch registers, shift data and
+  counts, stall reason and IRQ acknowledgment state on each retained tick.
+* **Word accounting.** TX consumption means the instruction first using a
+  fresh word, including a PULL barrier acquiring that word. A physical RP
+  pop can precede consumption. The harness records that reservation with
+  the previous OSR value and count, and compares logical OSR state until
+  the consuming instruction. It compares consumed TX and produced RX words
+  at each retained tick. Both modes also compare every physical TX pop
+  including those on elided ticks, the complete input sequence, and every
+  RX word drained or still queued. Finite traces end with no outstanding
+  reservation. Queue occupancies and the wall-clock instant of prefetch
+  are outside conditional equivalence.
+* **Generated and mutation checks.** The exact suite includes 80 seeded
+  programs. Another 256 seeded programs exercise autopull and autopush,
+  with 224 accepted in both modes and 32 deliberate exclusions. Mutations
+  cover a shortened split, premature wrap and retained MOV/OUT EXEC delays.
+  Both service modes must also detect an extra tick, a lost RX word and
+  adjacent RX words exchanged after push signaling.
+
+Inputs are already synchronized at each SM edge. Both designs normally
+have two core-clock synchronizer stages. Core-clock periods can differ.
+Bypass is flagged and filtering stays off. The tests do not equate
+asynchronous sampling phases, pre-start reset waveforms, host transport
+timing, same-edge host races, DMA bandwidth or analog behavior. The RP
+model retries a blocked autopush IN atomically and reads the pre-refill
+OSR on ambiguous background races. Such OSR observations are excluded
+from runs verdicts. This evidence covers software models only.

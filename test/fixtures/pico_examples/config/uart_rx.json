@@ -1,0 +1,4 @@
+{
+  "uart_rx_mini": {"in_base": 2},
+  "uart_rx": {"in_base": 2, "jmp_pin": 2}
+}
