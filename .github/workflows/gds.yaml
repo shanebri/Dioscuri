@@ -111,7 +111,7 @@ jobs:
           bad = [c.get('name') for c in cases
                  if c.find('failure') is not None or c.find('error') is not None or c.find('skipped') is not None]
           print(f'{len(cases)} gate-level tests, {len(bad)} failed or skipped')
-          if bad or len(cases) != 68:
+          if bad or len(cases) != 79:
               raise SystemExit(f'Gate-level regression failed: {bad or len(cases)}')
           PY
 
