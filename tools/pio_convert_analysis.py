@@ -57,7 +57,7 @@ def autopull(p, code, edges, c, issue):
     threshold = c["pull_threshold"]
     refill = None
     seen = set()
-    work = [(c["entry"], 32)]
+    work = [(c["entry"], 0 if "initial_osr" in c else 32)]
     while work:
         pc, count = work.pop()
         if (pc, count) in seen:
@@ -166,3 +166,104 @@ def interrupts(p, code, edges, c, peers, issue, require):
             roles[flag] = "host"
             require("irq_service", p.lines[min(external or uses)], f"Poll, set or clear local IRQ {flag}")
     return roles
+
+
+def input_timing(p, code, edges, c, rate, issue, require):
+    """Shortest positive launch-to-sample distance, including the first lap.
+
+    A separate 'no launch yet' state must survive joins with clocked paths.
+    Track constant latches so repeated side/SET values don't count as edges.
+    OUT/MOV data are potential launches even when consecutive bits coincide.
+    Stalls can only lengthen an interval. A stalled OUT can launch data on
+    completion, so measure from that last tick in the worst case.
+    """
+    mask = c["sync_mask"]
+    if not mask:
+        return
+    readers = set()
+    for pc, i in enumerate(code):
+        pin, width = None, 1
+        if i.op == 1 and not i.irq:
+            base = c.get("in_base") if i.sel & 1 else 0
+            pin = base + i.idx if base is not None else None
+        elif i.op == 0 and i.sel == 6:
+            pin = c.get("jmp_pin")
+        elif i.op == 2 and i.sel == 0 or i.op == 5 and i.arg & 7 == 0:
+            pin = c.get("in_base")
+            width = (i.idx or 32) if i.op == 2 else 32
+        else:
+            continue
+        if pin is None or (mask & (((1 << width) - 1) << pin)):
+            if i.op in (0, 1):
+                issue("sync", p.lines[pc], "Cannot bypass the synchronizer for WAIT or JMP PIN")
+            else:
+                readers.add(pc)
+    if not readers:
+        return
+    ss = p.meta["sideset"]
+
+    def pins(group, width):
+        base = c.get(group + "_base")
+        return ((1 << width) - 1) << base if width and base is not None else 0
+
+    side = pins("side", ss["size"] - ss["optional"]) if ss and not ss["pindirs"] else 0
+    sets = pins("set", c.get("set_count"))
+    out = pins("out", c.get("out_count"))
+    if ss and ss["pindirs"] or any((i.op, i.sel) in ((3, 4), (7, 4)) for i in code):
+        issue("sync", p.lines[min(readers)], "Cannot prove launch timing across changing output enables")
+        return
+    work = [(c["entry"], 0, c["initial_pins"], None)]
+    seen = {}
+    best = None
+    while work:
+        pc, unknown, levels, age = work.pop()
+        state = (pc, unknown, levels, age is None)
+        if state in seen and (age is None or seen[state] <= age):
+            continue
+        seen[state] = age
+        i = code[pc]
+        if pc in readers:
+            if age is None:
+                issue("sync", p.lines[pc], "Bypassed read has a path without an earlier output launch")
+            elif best is None or age < best[0]:
+                best = age, p.lines[pc]
+        fixed = value = dynamic = 0
+        if (i.op, i.sel) == (7, 0) and sets:
+            fixed = sets
+            value = (i.idx << c["set_base"]) & sets
+        if i.op == 5 and i.sel == 0 and i.idx & 7 == 3:
+            fixed = out
+            value = out if i.idx & 8 else 0
+        elif (i.op, i.sel) in ((3, 0), (5, 0)):
+            dynamic = out
+        if i.side is not None and side:
+            fixed |= side
+            dynamic &= ~side
+            value = (value & ~side) | (i.side << c["side_base"])
+        if (dynamic | ((unknown | (levels ^ value)) & fixed)) & c["initial_dirs"]:
+            age = 0
+        unknown = (unknown | dynamic) & ~fixed
+        levels = (levels & ~(dynamic | fixed)) | value
+        work.extend(
+            (dest, unknown, levels, age + i.delay + 1 if age is not None else None) for dest in edges[pc]
+        )
+    if best is None:
+        return
+    n, line = best
+    d = rate["divider"] if rate else None
+    minimum = 2 // n + 1
+    limit = (n * d - 2) * 20 if d else None
+    if d and limit <= 0:
+        maximum = "50000000/3" if minimum == 3 else "25000000"
+        issue("sync", line, f"Input timing needs D >= {minimum} (maximum SM rate {maximum} Hz)")
+        return
+    budget = f"{limit} ns (N={n}, D={d})" if d else f"({n} x D - 2) x 20 ns (N={n}, D >= {minimum})"
+    require(
+        "input_timing",
+        line,
+        f"Data must reach the chip within {budget} of the output edge, including output delay, wiring, device response and input setup.",
+        N=n,
+        D=d,
+        limit_ns=limit,
+        min_divider=minimum,
+    )

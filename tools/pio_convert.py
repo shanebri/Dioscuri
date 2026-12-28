@@ -11,12 +11,14 @@ __all__ = ["parse", "convert", "convert_file", "Result", "translate_word"]
 if __package__:
     from . import pioasm, pio_convert_analysis as analysis, pio_convert_config as config
     from . import pio_convert_sideset as sideset
+    from . import pio_convert_startup as startup
     from .pio_convert_frontend import Instruction, decode, parse, read_programs
 else:
     import pioasm
     import pio_convert_analysis as analysis
     import pio_convert_config as config
     import pio_convert_sideset as sideset
+    import pio_convert_startup as startup
     from pio_convert_frontend import Instruction, decode, parse, read_programs
 
 
@@ -153,7 +155,8 @@ def _layout(p, code, c, waits, report, issue, plan=None):
         starts = [origin + address for address in plan.starts]
     # Multi-bit plans have already passed the size and page checks.
     if end > 64:
-        raise RuntimeError("unexpected expansion beyond 64 words")
+        issue("size", p.line, "Expanded image exceeds 64 words")
+        available = False
     if len(code) != len(expanded):
         if ".origin" in p.locations:
             issue("origin", p.locations[".origin"], "Insertion changes a fixed-origin layout")
@@ -200,7 +203,7 @@ def _layout(p, code, c, waits, report, issue, plan=None):
     return asm, words
 
 
-def _lower(p, blocks, overrides, peers, force):
+def _lower(p, blocks, overrides, peers, force, symbols):
     report = dict(
         name=p.name,
         line=p.line,
@@ -226,10 +229,10 @@ def _lower(p, blocks, overrides, peers, force):
         if order.index(severity) > order.index(result.verdict):
             report["verdict"] = severity
 
-    def require(code, line, message):
+    def require(code, line, message, **fields):
         if code != "irq_service" and any(item["code"] == code for item in report["conditions"]):
             return
-        report["conditions"].append(dict(code=code, line=line, message=message))
+        report["conditions"].append(dict(code=code, line=line, message=message, **fields))
 
     for line, message in p.errors:
         issue("rp2350" if "RP2350" in message else "syntax", line, message)
@@ -249,12 +252,14 @@ def _lower(p, blocks, overrides, peers, force):
         issue("source_size", p.line, "Source image must fit RP2040 instruction memory")
         return result
     try:
-        values, c, missing, locations, initial_windows = config.configure(p, blocks, overrides, issue)
+        values, c, missing, locations, initial_windows, deferred, tx, missing_params = config.configure(
+            p, blocks, overrides, issue, symbols
+        )
         report["rate"] = config.clock(values, locations, p, missing, issue)
     except (ValueError, OverflowError, TypeError) as exc:
         issue("config", p.line, f"Invalid configuration ({exc})")
         return result
-    report["config"] = values
+    report.update(config=values, initial_tx=tx, missing_params=missing_params)
     for key, address in (
         ("entry", c["entry"]),
         ("wrap", p.meta["wrap"]),
@@ -284,8 +289,14 @@ def _lower(p, blocks, overrides, peers, force):
             issue("irq_clear", line, "Removed ignored WAIT bit from IRQ CLEAR", "converted")
             if not i.arg & 16:
                 instructions[pc] = _resolve_irq(i, None)
+    p, instructions, prefix = startup.prepare(p, instructions, c, deferred, issue, report)
+    if prefix:
+        body_order = report["startup"].pop("body_order")
+        peers = {pc + prefix for pc, old in enumerate(body_order) if old in peers}
+    instructions = startup.invert(p, instructions, c, issue, initial_windows)
     edges = analysis.flow(p, instructions, c, issue)
     refill = analysis.fifos(p, instructions, edges, c, locations, issue, require)
+    analysis.input_timing(p, instructions, edges, c, report["rate"], issue, require)
     roles = analysis.interrupts(p, instructions, edges, c, peers, issue, require)
     report["interrupts"] = []
     for pc, (i, line) in enumerate(zip(instructions, p.lines)):
@@ -298,7 +309,17 @@ def _lower(p, blocks, overrides, peers, force):
     )
     plan = None
     if ss and ss["size"] - ss["optional"] != 1:
-        plan = sideset.search(p, instructions, edges, c, missing, initial_windows, issue, require)
+        plan = sideset.search(
+            p,
+            instructions,
+            edges,
+            c,
+            missing,
+            initial_windows,
+            issue,
+            require,
+            startup_pull=bool(prefix and deferred and deferred[1].op == 4),
+        )
         if plan:
             report["sideset"] = plan.report(p)
     # Reuse exactly the pin assignment and register values checked by the proof.
@@ -310,6 +331,11 @@ def _lower(p, blocks, overrides, peers, force):
     report["configuration"] = "incomplete" if missing else "complete"
     asm, words = _layout(p, instructions, c, waits, report, issue, plan)
     layout = report["layout"]
+    if prefix:
+        addresses = layout["addresses"]
+        report["startup"]["addresses"] = list(range(addresses[0], addresses[prefix]))
+        layout["addresses"] = [address for _, address in sorted(zip(body_order, addresses[prefix:]))]
+        report["startup"]["entry"] = layout["addresses"][report["startup"]["body_entry"]]
     regs["EXECCTRL"] = _execctrl(layout["wrap_target"], layout["wrap"], layout["entry"], bool(ss))
     auto = c["autopull"] and not report["manual_barriers"]
     regs["SHIFTCTRL"] = (
@@ -328,6 +354,8 @@ def _lower(p, blocks, overrides, peers, force):
     preloads = {
         name: c["initial_" + name.lower()] for name in ("X", "Y", "ISR") if c["initial_" + name.lower()]
     }
+    if "initial_osr" in c:
+        preloads["OSR"] = c["initial_osr"]
     regs.update(preloads)
     report["registers"] = regs
     report["setup"] = [
@@ -345,6 +373,16 @@ def _lower(p, blocks, overrides, peers, force):
             else "Issue START to begin at ENTRY."
         ),
     ]
+    if tx:
+        report["setup"].insert(
+            -2, "Prime TX first, in order: " + ", ".join(f"{word:#010x}" for word in tx) + "."
+        )
+    if deferred and deferred[1].op == 1:
+        report["setup"].append(
+            "An event that satisfies WAIT and ends before the engine starts is missed. Hold the level through startup and synchronization."
+        )
+    if report.get("startup", {}).get("kind") == "jmp":
+        report["setup"].append("Allow one extra SM tick for the initial entry jump.")
     if c["open_drain"]:
         report["setup"].append("Fit pull-ups on open-drain pads. High data releases the line.")
     for flag, role in roles.items():
@@ -354,6 +392,7 @@ def _lower(p, blocks, overrides, peers, force):
             )
     if result.verdict not in order[:2]:
         report["conditions"].clear()
+    report["setup"].extend(item["message"] for item in report["conditions"] if item["code"] == "input_timing")
     if words is not None and (result.verdict in order[:2] or force):
         report["forced"] = result.verdict not in order[:2]
         result.asm = ("; FORCED - unverified, see report\n" if report["forced"] else "") + asm
@@ -391,7 +430,10 @@ def convert(text, configs=None, *, force=False):
         raise ValueError("sidecar must be an object keyed by known program names")
     blocks = [(p.name, *b) for p in [scope] + programs for b in p.blocks]
     shared = _shared_flags(programs, configs)
-    return [_lower(p, blocks, configs.get(p.name, {}), peers, force) for p, peers in zip(programs, shared)]
+    return [
+        _lower(p, blocks, configs.get(p.name, {}), peers, force, scope.meta["publicSymbols"])
+        for p, peers in zip(programs, shared)
+    ]
 
 
 def convert_file(path, config_path=None, *, force=False):

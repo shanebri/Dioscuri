@@ -38,7 +38,7 @@ def main():
         extra_env={"PIO_IMEM_ADDR_W": "6", "PIO_CONVERT_RTL": "1"},
     )
     report = ElementTree.parse(results)
-    assert len(report.findall(".//testcase")) == 6, "expected all six converter cases"
+    assert len(report.findall(".//testcase")) == 12, "expected all twelve converter cases"
     for tag in ("skipped", "failure", "error"):
         assert not report.findall(".//" + tag), f"RTL {tag}, see {results}"
 

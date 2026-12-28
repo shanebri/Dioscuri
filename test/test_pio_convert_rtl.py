@@ -13,8 +13,15 @@ def spi_program(converter, fixtures, phase=0):
     machines. The SDK's continuous-transfer configuration remains rejected.
     """
     name = f"spi_cpha{phase}_cs"
-    profile = json.loads((fixtures / "config/spi.json").read_text())[name]
-    profile.update(
+    profile = dict(
+        entry=8 - phase,
+        out_base=2,
+        in_base=3,
+        side_base=4,
+        initial_dirs=52,
+        initial_pins=32,
+        push_threshold=8,
+        pull_threshold=8,
         initial_x=6,
         initial_y=6,
         out_count=1,
@@ -29,6 +36,46 @@ def spi_program(converter, fixtures, phase=0):
     return next(r for r in converter.convert(source, {name: profile}) if r.name == name)
 
 
+class SpiSlave:
+    """Drive MISO before edge t+k, in response to SCK observed after edge t."""
+
+    tx = (0x93, 0x6A)
+    rx = (0xAA, 0x55)
+
+    def __init__(self, mode, divider, late):
+        self.phase = mode & 1
+        self.idle = self.clock = mode >> 1
+        self.divider = divider
+        self.response = 2 * divider - 2 + late
+        self.late = late
+        self.bits = [word >> bit & 1 for word in self.rx for bit in range(7, -1, -1)]
+        self.miso = 0 if self.phase else self.bits[0]  # CPHA0 slave presents the first bit before enable.
+        self.pending = {}
+        self.samples = []
+
+    def drive(self, t):
+        self.miso = self.pending.pop(t, self.miso)
+        return self.miso
+
+    def observe(self, t, sck, mosi):
+        if sck == self.clock:
+            return
+        self.clock = sck
+        if (sck != self.idle) == bool(self.phase):
+            if len(self.samples) < len(self.bits):
+                self.pending[t + self.response] = self.bits[len(self.samples)]
+        else:
+            assert t == (4 * len(self.samples) + 2 + self.phase) * self.divider
+            self.samples.append(mosi)
+
+    def verify(self, words):
+        assert self.samples == [w >> b & 1 for w in self.tx for b in range(7, -1, -1)]
+        # With a one-clock miss the old bit survives through each sample.
+        expected = (0x55 if self.phase else 0xD5, 0x2A) if self.late else self.rx
+        assert tuple(words) == expected, (words, expected)
+        assert (tuple(words) != self.rx) == bool(self.late)
+
+
 if os.environ.get("PIO_CONVERT_RTL") == "1":
     import cocotb
     from cocotb.triggers import Timer
@@ -40,6 +87,7 @@ if os.environ.get("PIO_CONVERT_RTL") == "1":
     SELECTORS = dict(
         X=0,
         Y=1,
+        OSR=2,
         ISR=3,
         SHIFTCTRL=16,
         EXECCTRL=17,
@@ -57,9 +105,14 @@ if os.environ.get("PIO_CONVERT_RTL") == "1":
             super().__init__(dut)
             self.model = Chip(imem_addr_w=6, link_capable=True)
 
+        def control(self, value):
+            self.bus = value
+            super().control(value)
+
         async def tick(self, count=1):
             for _ in range(count):
                 d = self.dut
+                d.ui_in.value = self.bus | self.inputs << 6
                 d.clk.value = 0
                 await Timer(10, unit="ns")
                 ui, uio, ena, rst = (int(getattr(d, s).value) for s in ("ui_in", "uio_in", "ena", "rst_n"))
@@ -76,7 +129,7 @@ if os.environ.get("PIO_CONVERT_RTL") == "1":
                 )
                 self.samples.append(uo | ((data & oe & 240) << 4))
 
-        async def program(self, name, data):
+        async def program(self, name, data, divider=1, cpol=False, miso=None):
             await self.reset()
             assert await self.read(VERSION) == 0x22
             assert await self.read_word(31) == 1 << 31
@@ -84,23 +137,36 @@ if os.environ.get("PIO_CONVERT_RTL") == "1":
                 result = spi_program(pio_convert, FIXTURES, int(name == "spi_cpha1_cs"))
                 self.inputs = 1  # MISO held high
             else:
-                stem = "hub75" if name == "hub75_row" else name
+                stem = {
+                    "hub75_row": "hub75",
+                    "spi_cpha0": "spi",
+                    "spi_cpha1": "spi",
+                    "manchester_rx": "manchester_encoding",
+                    "differential_manchester_tx": "differential_manchester",
+                }.get(name, name)
                 cfg = json.loads((FIXTURES / "config" / (stem + ".json")).read_text())
-                cfg[name]["sm_hz"] = 50_000_000  # synthetic one-clock SM ticks
+                cfg[name]["sm_hz"] = 50_000_000 / divider
+                if stem == "spi":
+                    cfg[name]["params"]["cpol"] = cpol
                 results = pio_convert.convert((FIXTURES / (stem + ".pio")).read_text(), cfg)
                 result = next(r for r in results if r.name == name)
             assert result.verdict in ("unchanged", "converted"), result.report
             self.mapping = result.report["pin_map"]
+            if miso is not None:
+                self.inputs = miso << self.mapping[3]["input"]
             await self.load(result.words, result.report["layout"]["origin"])
             regs = result.report["registers"]
-            assert regs.keys() <= SELECTORS.keys() and regs["DIVIDER"] == 1
+            assert regs.keys() <= SELECTORS.keys() and regs["DIVIDER"] == divider
             for reg, selector in SELECTORS.items():
                 if reg in regs:
                     await self.write_word(selector, regs[reg])
             for word in data:
                 await self.write_word(TX, word)
-            await self.write(CTRL, RESUME if {"X", "Y", "ISR"} & regs.keys() else START)
+            await self.write(CTRL, RESUME if {"X", "Y", "ISR", "OSR"} & regs.keys() else START)
             self.start = len(self.samples) - 1
+            if result.report.get("startup", {}).get("kind") == "jmp":
+                self.start += 1
+            return result.report
 
         def pin(self, gpio):
             index = self.mapping[gpio]["output"]
@@ -183,3 +249,71 @@ if os.environ.get("PIO_CONVERT_RTL") == "1":
             assert all(sum(bit << i for i, bit in enumerate(bits)) == row for bits in address[t:end])
             t = end
         assert all(oe[t:]) and not any(latch[t:])
+
+    async def timed_spi(dut, mode):
+        for divider in (2, 5):
+            for late in (False, True):
+                slave = SpiSlave(mode, divider, late)
+                h = Bench(dut)
+                report = await h.program(
+                    f"spi_cpha{slave.phase}",
+                    [w << 24 for w in slave.tx],
+                    divider,
+                    bool(slave.idle),
+                    slave.miso,
+                )
+                assert report["conditions"][-1]["limit_ns"] == (2 * divider - 2) * 20
+                assert h.pin(4) == [slave.idle]
+                for t in range(1, 64 * divider + 1):
+                    h.inputs = slave.drive(t) << h.mapping[3]["input"]
+                    await h.tick()
+                    slave.observe(t, h.pin(4)[-1], h.pin(2)[-1])
+                slave.verify([await h.read_word(RX) for _ in slave.tx])
+
+    @cocotb.test()
+    async def spi_mode0(dut):
+        await timed_spi(dut, 0)
+
+    @cocotb.test()
+    async def spi_mode1(dut):
+        await timed_spi(dut, 1)
+
+    @cocotb.test()
+    async def spi_mode2(dut):
+        await timed_spi(dut, 2)
+
+    @cocotb.test()
+    async def spi_mode3(dut):
+        await timed_spi(dut, 3)
+
+    @cocotb.test()
+    async def manchester_rx(dut):
+        h = Bench(dut)
+        await h.program("manchester_rx", [])
+        await h.tick(17)
+        data = [0xD31700A6, 0xD056B9F1]
+        for word in data:
+            for bit in range(32):
+                value = word >> bit & 1
+                for level in (1 - value, value):
+                    h.inputs = level << h.mapping[2]["input"]
+                    await h.tick(6)
+        await h.tick(4)
+        assert [await h.read_word(RX) for _ in data] == data
+
+    @cocotb.test()
+    async def differential_manchester_tx(dut):
+        h = Bench(dut)
+        data = [0x8AEF2731, 0xA62FD018]
+        await h.program("differential_manchester_tx", data)
+        await h.tick(1026)
+        line = h.pin(2)
+        assert line[:2] == [0, 0]  # PULL then OUT
+        value = 0
+        decoded = []
+        for t in range(2, 1026, 16):
+            first, second = line[t : t + 8], line[t + 8 : t + 16]
+            assert first == [1 - value] * 8 and second == [second[0]] * 8
+            decoded.append(int(first != second))
+            value = second[0]
+        assert decoded == [w >> b & 1 for w in data for b in range(32)]

@@ -251,6 +251,12 @@ class StateMachine:
             self._load(field, n, immediate=True)
         return True
 
+    def exec(self, word):
+        """Issue a raw SM_INSTR write. tick() attempts it, retaining it on stall."""
+        if self.injected is not None or self.delay or not 0 <= word <= 65535:
+            raise ValueError("busy SM or invalid instruction")
+        self.injected = word
+
     def tick(self, gpio=0):
         self.popped = self.pushed = self.retired = None
         self.stall = self.refilled_from = None

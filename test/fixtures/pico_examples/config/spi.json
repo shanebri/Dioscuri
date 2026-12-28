@@ -1,6 +1,6 @@
 {
-  "spi_cpha0": {"out_base": 2, "in_base": 3, "side_base": 4, "initial_dirs": 20, "initial_pins": 0, "push_threshold": 8, "pull_threshold": 8},
-  "spi_cpha1": {"out_base": 2, "in_base": 3, "side_base": 4, "initial_dirs": 20, "initial_pins": 0, "push_threshold": 8, "pull_threshold": 8},
-  "spi_cpha0_cs": {"out_base": 2, "in_base": 3, "side_base": 4, "initial_dirs": 52, "initial_pins": 32, "push_threshold": 8, "pull_threshold": 8, "entry": 8},
-  "spi_cpha1_cs": {"out_base": 2, "in_base": 3, "side_base": 4, "initial_dirs": 52, "initial_pins": 32, "push_threshold": 8, "pull_threshold": 8, "entry": 7}
+  "spi_cpha0": {"params": {"pin_mosi": 2, "pin_miso": 3, "pin_sck": 4, "n_bits": 8, "cpol": false, "cpha": false}},
+  "spi_cpha1": {"params": {"pin_mosi": 2, "pin_miso": 3, "pin_sck": 4, "n_bits": 8, "cpol": false, "cpha": true}},
+  "spi_cpha0_cs": {"entry": 8, "params": {"pin_mosi": 2, "pin_miso": 3, "pin_sck": 4, "n_bits": 8, "cpol": false, "cpha": false}},
+  "spi_cpha1_cs": {"entry": 7, "params": {"pin_mosi": 2, "pin_miso": 3, "pin_sck": 4, "n_bits": 8, "cpol": false, "cpha": true}}
 }

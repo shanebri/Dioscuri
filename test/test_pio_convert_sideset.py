@@ -210,7 +210,8 @@ nop side 0""",
             self.assertEqual(r.verdict, "converted")
             self.assertEqual(r.report["sideset"]["hardware_bit"], 0)
             self.assertEqual(r.report["layout"]["entry"], 0)
-            self.assertEqual(r.report["layout"]["labels"]["entry_point"], 0)
+            self.assertEqual(r.report["layout"]["labels"]["entry_point"], 9 - phase)
+            self.assertEqual(r.report["startup"]["entry"], 9 - phase)
             self.assertEqual(r.report["sideset"]["out_clear_bits"], [] if phase else [1])
             self.assertEqual([c["code"] for c in r.report["conditions"]], ["tx_service"])
             for mode in ("fed", "starved"):
@@ -239,7 +240,9 @@ nop side 0""",
         for phase in (0, 1):
             r = pio_convert.convert_file(FIXTURES / "spi.pio", force=True)[2 + phase]
             self.assertEqual(r.verdict, "needs_edits")
-            self.assertTrue({"sync", "sdk", "osr_observer"} <= {v["code"] for v in r.report["reasons"]})
+            self.assertEqual(
+                {"osr_observer"}, {v["code"] for v in r.report["reasons"] if v["severity"] == "needs_edits"}
+            )
             # Isolate !OSRE from unrelated host diagnostics by preloading
             # counters on both machines as the SDK does for 8-bit transfers.
             rp, dut = pair(spi_meta(phase), r, **spi_config(phase), autopull=True)
@@ -247,6 +250,7 @@ nop side 0""",
                 sm.x = sm.y = 6
                 sm.tx.extend([0xAB000000, 0xCD000000])
             cs = r.report["pin_map"][5]["output"]
+            dut.step()  # New initial jump for preloaded counters.
             for _ in range(37):
                 rp.tick()
                 dut.step()
@@ -349,7 +353,11 @@ nop side 0""",
         )
         self.assertIn("address-dependent", self.reject("here: set x, here side 3 [2]"))
         self.assertIn("invalid side-set", self.reject("nop side 3", side_base=29, initial_dirs=1 << 29))
-        self.assertIn("rotate", self.reject("nop side 0\n.wrap_target\nnop side 3", initial_x=2, entry=1))
+        cfg = profile()
+        cfg.update(initial_x=2, entry=1)
+        _, r = one(".side_set 2\nnop side 0\n.wrap_target\nnop side 3", cfg)
+        self.assertEqual(r.words[0], 2)
+        self.assertEqual(r.report["layout"]["wrap_target"], 2)
         self.assertIn(
             "host SET",
             self.reject(

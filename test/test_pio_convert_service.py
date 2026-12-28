@@ -1,7 +1,7 @@
 """Conditional equivalence at enabled SM ticks, including complete FIFO streams."""
 
 from collections import Counter, deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import json
 import random
 import unittest
@@ -14,7 +14,24 @@ from test_pio_convert_behavior import FIXTURES, one, pair
 # The source machine is configured independently of the converter's report.
 TX = dict(autopull=True, fifo_join="tx")
 RX = dict(in_base=2, autopush=True, fifo_join="rx")
+SPI = dict(
+    autopull=True,
+    autopush=True,
+    out_right=False,
+    in_right=False,
+    push_threshold=8,
+    pull_threshold=8,
+    out_base=2,
+    out_count=1,
+    side_base=4,
+    in_base=3,
+    directions=20,
+)
 PROFILES = {
+    "manchester_rx": dict(**RX, jmp_pin=2),
+    "differential_manchester_tx": dict(**TX, side_base=2, directions=4),
+    "spi_cpha0": SPI,
+    "spi_cpha1": SPI,
     "apa102_mini": dict(**TX, out_right=False, out_base=2, out_count=1, side_base=3, directions=12),
     "clocked_input": dict(**RX, in_right=False, push_threshold=8),
     "differential_manchester_rx": dict(**RX, jmp_pin=2),
@@ -68,6 +85,7 @@ class Stream:
         self.popped, self.consumed, self.produced, self.drained = [], [], [], []
         self.pending = None
         self.out_seen = False
+        self.sync = deque()
         self.stalls = Counter()
         self.visited = set()
 
@@ -102,7 +120,9 @@ class Stream:
 
     def rp_tick(self, gpio):
         sm = self.sm
-        word = sm.memory[sm.pc] if not sm.delay else None
+        word = sm.memory[sm.pc] if sm.injected is None else sm.injected
+        if sm.delay:
+            word = None
         out = word is not None and word >> 13 == 3
         pull = word is not None and word & 0xE080 == 0x8080
         first_out = out and not self.out_seen
@@ -132,11 +152,16 @@ class Stream:
             for pin, port in self.mapping.items()
             if port["input"] is not None
         )
+
+        def sample():
+            self.sync.append(inputs)
+            return self.sync.popleft()
+
         while sm.divider_left:
-            sm.step(inputs)
+            sm.step(sample())
         head = sm.tx[0] if sm.tx else None
         pc = sm.pc
-        sm.step(inputs)
+        sm.step(sample())
         assert sm.running and not sm.fault
         effect = sm.last_attempt[2] if sm.last_attempt else None
         if effect and not effect.stall:
@@ -212,16 +237,32 @@ class Stream:
 
 def compare(meta, result, profile, mode, words, stimulus, seed=123, *, stop_at_wrap=False):
     rp, engine = pair(meta, result, **profile)
-    if result.name == "differential_manchester_rx":
-        rp.x = 1  # RP SDK issues SET X, 1 and SET Y, 0 before enabling.
+    if result.name in ("manchester_rx", "differential_manchester_rx"):
+        for instruction in (0xE021, 0xE040):
+            rp.exec(instruction)
+            rp.tick()
+    if result.name == "manchester_rx":
+        rp.exec(0x22A0)  # WAIT 1 PIN 0 [2]
+    if result.name == "differential_manchester_tx":
+        rp.exec(0x80A0)  # PULL BLOCK
+    prefix = int(rp.injected is not None)
     a = Stream(rp, result.report["pin_map"], mode, seed, words)
     b = Stream(engine, result.report["pin_map"], mode, seed + 1, words)
+    if any(item["code"] == "input_timing" for item in result.report["conditions"]):
+        # Even the service stress test uses a real two-clock pipeline.
+        # Inputs here stay stable for a whole cell. Edge response and the
+        # two sides of the limit are checked separately by the SPI slave.
+        engine.divider = 2
+        b.sync.extend((0, 0))
     previous = a.outputs()
     assert previous == b.outputs()
     edges = flags = 0
     for tick in range(40000):
         left = a.advance(stimulus)
         right = b.advance(stimulus)
+        if prefix:
+            assert right.pc == (0 if rp.injected is not None else left.pc + 1)
+            right = replace(right, pc=left.pc)
         assert left == right, ("tick mismatch", tick, left, right)
         edges += left.outputs != previous
         flags |= left.irq
@@ -236,7 +277,8 @@ def compare(meta, result, profile, mode, words, stimulus, seed=123, *, stop_at_w
     assert a.popped == b.popped and a.produced == b.produced
     for stream in (a, b):
         stream.complete(words)
-        assert stream.visited == set(rp.memory), (stream.visited, set(rp.memory))
+        expected = set(rp.memory) if stream.rp else set(range(len(result.words)))
+        assert stream.visited == expected, (stream.visited, expected)
     assert a.index == b.index
     if mode == "fed":
         assert a.wall - b.wall in (0, 1)
@@ -263,6 +305,12 @@ def compare_lowered(meta, result, profile, mode, words, stimulus, seed=123, *, p
     assert a.outputs() == b.outputs()
     rows = result.report["sideset"]["lines"]
     layout = result.report["layout"]
+    if result.report.get("startup", {}).get("kind") == "jmp":
+        before = (b.outputs(), engine.x, engine.y, engine.irq)
+        assert b.engine_tick(0) == (None, None, None, None, False)
+        assert before == (b.outputs(), engine.x, engine.y, engine.irq)
+        assert engine.pc == result.report["startup"]["entry"]
+        rows = rows[1:]
     moved = {pc for pc, row in enumerate(rows) if "B" in row["bits"].values()}
     loops = {pc for pc, row in enumerate(rows) if "D" in row["bits"].values()}
     deferred = None
@@ -330,7 +378,15 @@ def compare_lowered(meta, result, profile, mode, words, stimulus, seed=123, *, p
 
 def fixture_inputs(name, seed):
     rng = random.Random(seed)
-    if name.startswith("uart_rx"):
+    if name == "manchester_rx":
+        samples = [0] * (9 if seed else 0)
+        for bit in range(600):
+            high = bit == 0 or (rng.getrandbits(1) if seed else bit % 3)
+            samples.extend(([4] * 6 + [0] * 6) if high else ([0] * 6 + [4] * 6))
+    elif name.startswith("spi_cpha"):
+        samples = [rng.getrandbits(1) << 3 for _ in range(160)]
+        samples = [value for value in samples for _ in range(4)]
+    elif name.startswith("uart_rx"):
         # Include good frames, bad stops, and idle high waits.
         samples = []
         for frame in range(70):
@@ -364,6 +420,8 @@ class ServiceTests(unittest.TestCase):
                 profile = PROFILES[name]
                 tx = profile.get("fifo_join") == "tx" or profile.get("autopull", False)
                 expected = ["tx_service" if tx else "rx_service"]
+                if name.startswith("spi_cpha"):
+                    expected.append("input_timing")
                 if name == "uart_rx":
                     expected.append("irq_service")
                 self.assertEqual([c["code"] for c in result.report["conditions"]], expected)

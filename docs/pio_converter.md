@@ -276,6 +276,15 @@ the distinct condition codes, for example `[if rx_service, irq_service]`.
 A successful analysis exits zero even when some programs need edits.
 File errors and invalid sidecar structure give a nonzero exit.
 
+The report separates source GPIO configuration from physical register
+values. `missing_params` lists unresolved SDK arguments, including arguments
+used by an unresolved clock expression. `initial_tx` lists words the host
+must queue in order before ordinary TX traffic. If present, `startup`
+gives the source line, kind, emitted addresses, original `body_entry` and
+its relocated `entry`. Begin at `layout.entry`. The `layout.addresses`
+array still indexes the original program. Use the generated setup steps
+to choose START or RESUME and to check the event window for a startup WAIT.
+
 A successful multi-bit assignment adds a `sideset` object. `hardware_bit`
 and the entries in `set_bits` and `out_clear_bits` are zero-based RP
 side-set bit numbers. The lists follow physical lane order. `lines`
@@ -324,21 +333,44 @@ profile for `blink.pio` at one million SM ticks per second.
 | `entry`, `sm` | Entry offset within original program, default zero. Original SM number 0 through 3. Unshared relative IRQs default to SM 0. |
 | `irq_roles` | Object keyed by **resolved** flag number, e.g. `{"4": "host", "7": "cross_sm"}`. Host means polling and setting or clearing a local flag suffices. |
 | `initial_pins`, `initial_dirs`, `open_drain` | Integer masks in RP GPIO numbering, default zero. A direction bit of one enables output. Open drain declares external low-drive/release semantics. |
-| `initial_x`, `initial_y`, `initial_isr` | Optional 32-bit preloads. ISR count starts at zero. Nonzero preloads require reset PC 0 and RESUME. |
-| `sync_bypass` | True if the application depends on bypassing the input synchronizer. |
+| `initial_x`, `initial_y`, `initial_isr`, `initial_osr` | Unsigned 32-bit preloads. Writing ISR or OSR sets its count to zero. Even OSR value zero requires a write for a full OSR. |
+| `params` | Object mapping named C parameters to integer or boolean values. |
+| `output_invert` | RP GPIO mask for inverted side-set or SET data, including the initial level. |
+| `sync_bypass`, `sync_mask` | Boolean for all inputs or an explicit RP GPIO mask of bypassed inputs. A supplied mask takes precedence. |
 | `sm_hz`, `tolerance_ppm` | Requested SM rate and allowed absolute error. Default tolerance is zero. |
 | `clk_sys_hz`, `clkdiv` | Alternative rate input from the original system clock and RP 16.8 divider. Direct `sm_hz` takes precedence. |
 
-The reader applies directives, then recognized C SDK settings, then the
-explicit profile. It handles literal pin groups, shifts, FIFO join, divider,
-simple initial pin masks and entry offsets including generated public labels.
-It associates shared initializers by their default-config calls. It never
-executes C. Runtime expressions, conditional settings and conflicting values
-can require explicit overrides. The recognizer does not expand macros,
-follow arbitrary helper calls, process general C control flow or inspect
-external host code. Review unrecognized setup, pin overrides, injected
-initialization and live program patching. A profile describes a specific
-host contract. Changing it can change the verdict.
+For example, a mode 3 profile for the second plain SPI program selects
+eight-bit frames and a 25 MHz SM rate. Its SCK rate is 6.25 MHz.
+
+```json
+{
+  "spi_cpha1": {
+    "params": {
+      "pin_mosi": 2, "pin_miso": 3, "pin_sck": 4,
+      "n_bits": 8, "cpha": true, "cpol": true
+    },
+    "sm_hz": 25000000
+  }
+}
+```
+
+The reader applies directives, recognized C SDK settings and finally explicit
+profile fields. It associates shared initializers by default-config calls.
+A restricted expression parser handles integer and boolean literals, simple
+object-like defines, typed constants, public symbols and offsets, arithmetic,
+comparisons, masks, shifts, casts, ternaries and supported SDK encoders.
+It never executes C. Conditional statements, conflicting settings, unknown
+operands and unmodeled startup calls can require overrides or edits. General
+preprocessing, floating-point clock calculations, arbitrary functions and
+pointer analysis are outside this reader. Review external host code separately.
+
+For `input_timing`, the condition includes `line`, `N`, `min_divider`, `D`
+and `limit_ns`. The last two are null until the clock is known. At D = 2
+both SPI phases require a total response time of at most 40 ns. With the
+fixture clock unspecified the exact condition is
+
+> Data must reach the chip within (2 x D - 2) x 20 ns (N=2, D >= 2) of the output edge, including output delay, wiring, device response and input setup.
 
 An unknown rate leaves `DIVIDER` null and configuration incomplete. Pin
 bindings or settings needed to prove equivalence also prevent a runs verdict
@@ -482,17 +514,53 @@ the [Dioscuri ISA](isa.md) and [host register map](info.md).
   then starts its delay. An unpaired signal, external acknowledgment,
   wait without a producer or declared host role requires `irq_service`.
   The report names each resolved flag to service by polling between ticks.
-* **Setup instructions.** Straight-line pre-enable `pio_sm_exec` SETs
-  with literal operands initialize X, Y, pins or directions. The reader
-  recognizes `pio_encode_set` and plain SET words with zero timing bits.
-  Pin SETs use the configured SET window. Mandatory side-set also writes
-  zero. The host writes nonzero register preloads while stopped after
-  reset, then uses RESUME at PC 0. START would clear them. Dynamic,
-  conditional or post-enable instructions and pre-enable PULL and WAIT
-  require review. For register preloads and nonzero source entry, a
-  relocatable multi-bit program with a full-image wrap and no rule D
-  may rotate the image so RESUME at zero enters the requested instruction.
-  Other nonzero preload entries require review.
+* **Stopped setup.** The reader follows one initializer and one PIO/SM
+  pair, including simple aliases. It stops at an unmodeled startup call.
+  A second initializer, ambiguous identity, conditional setup and setup
+  instructions after enable require review. It folds SET, register MOV
+  and OUT, puts, known PULLs and direct JMPs in order. Each instruction
+  also writes any enabled side-set bits, including implicit mandatory zero.
+  A PULL with autopull and a below-threshold count leaves queued data in
+  place. The report excludes words consumed during setup from `initial_tx`.
+  Stopped OUTs that could stall on autopull, ambiguous background refills,
+  queue overflow, disabled TX and more than four residual words require
+  edits. Host writes can establish ISR count zero and OSR count zero.
+  Leaving OSR untouched preserves the reset count of 32. Other final
+  counts require edits. Use RESUME at PC 0 for register preloads.
+* **One-shot code.** An unresolved final blocking PULL or WAIT PIN/GPIO
+  precedes the body, outside wrap. Its delay starts on release. For a
+  nonzero entry, a jump can spend one delay tick. Without one, a full
+  circular wrap can be cut at entry. A register preload with a nonzero
+  entry and no blocking instruction uses a pin-neutral initial jump. Allow
+  the extra tick before the first body instruction in that case. These
+  words pass through the same side-set search, delay splitting, pin
+  routing, relocation and page checks as the rest of the program.
+  A startup PULL cannot use B. With a delay of two and the first word
+  arriving on tick 5, B would start the body at tick 7 instead of tick 8.
+  Search for an assignment that keeps the PULL in place. A WAIT pulse
+  that ends before startup can be missed. Hold the event through enable
+  and synchronization.
+* **Output inversion.** Apply the GPIO mask to initial levels, SET and
+  enabled side-set values before choosing hardware and software lanes.
+  NORMAL leaves the pin alone. Inverted OUT or MOV data, changing direction,
+  open drain and unproven drive paths require edits.
+* **Bypassed input timing.** An unknown bypass mask covers all inputs.
+  Check WAIT and JMP PIN against their individual GPIOs. For affected
+  IN or MOV reads, explore the entry, both branch outcomes and wrap
+  until the shortest incoming times stabilize. Keep paths with no prior
+  launch distinct. Track constant output levels, so repeating a known
+  value does not create an edge. OUT and register-driven MOV can launch
+  new data even if neighboring bits coincide. A read uses the incoming
+  age before that instruction changes outputs. Count the instruction and
+  delay, with zero extra stall ticks. An OUT can launch on its completion
+  tick. Changing enables and reads reachable without a launch need edits.
+  The device must keep data valid across the sampling interval. When an
+  output value repeats without a physical edge, the corresponding input
+  must already be valid. In particular CPHA0 requires its first MISO bit
+  before the first sampling edge, with the same setup margin.
+  The shortest interval of N ticks gives `(N x D - 2) x 20 ns`. The
+  minimum divider is `floor(2 / N) + 1`. Wider pin reads still require
+  the independent upper-bit review.
 * **Wiring.** The allocator searches for contiguous OUT, SET and sampled
   IN windows. WAIT addresses become mapped absolute inputs. Readback,
   PINDIRS and open drain require pads. A pad at output 8 through 11 has
@@ -511,7 +579,11 @@ the [Dioscuri ISA](isa.md) and [host register map](info.md).
 The fixtures use explicit test profiles. Single-pin examples use GPIO 2.
 Data and clock pairs use GPIOs 2 and 3, as do the quadrature inputs.
 SPI uses MOSI 2, MISO 3, SCK 4, optional CS 5 and eight-bit transfers.
-Its SDK synchronizer bypass and GPIO overrides still require review.
+Both plain SPI programs have N = 2 with the SDK bypass mask on MISO.
+The fixture profiles select CPOL 0. CPOL 1 inverts initial and running SCK.
+The Manchester RX and differential Manchester TX profiles use a one-shot
+WAIT and PULL respectively. Across all 36 programs, 23 are unchanged,
+four are converted and nine need edits.
 WS2812 uses 24-bit RGB and the parallel profile uses four outputs starting
 at GPIO 2. The DAC drives GPIOs 2 through 6. The APA102 RGB555 alternative
 has no C initializer. Its profile selects right shifts, manual pulls, the
@@ -548,7 +620,7 @@ and instruction coverage checks.
   programmed pin levels and directions, electrical data and enables on
   mapped outputs, and every IRQ flag. The separate unjoined UART checks
   also use this comparison.
-* **Conditional runs.** Fourteen profiles run in both fed and starved modes.
+* **Conditional runs.** Eighteen profiles run in both fed and starved modes.
   Fed traces allow at most one extra RP2040 tick, a refill stall on the
   first OUT. No other FIFO stalls are allowed. Starved traces use independent
   random host response gaps and burst lengths. Both machines must encounter
@@ -582,11 +654,18 @@ and instruction coverage checks.
   deliberate exclusions. The suite detects an incorrect SET value, a
   moved delay off by one, a missing OUT extension and a missed early
   decrement. It separately corrupts the proposed wrap and OUT width
-  before the static check and requires rejection.
+  before the static check and requires rejection. Startup and timing
+  mutations include wrapping through the prefix, shortening its delay,
+  omitting initial inversion and allowing one extra tick of response time.
 
-Inputs are already synchronized at each SM edge. Both designs normally
-have two core-clock synchronizer stages. Core-clock periods can differ.
-Bypass is flagged and filtering stays off. The tests do not equate
+The ordinary tick harness supplies synchronized samples. SPI timing tests
+drive the RP model directly and the Dioscuri model from a two-core-clock
+pipeline. An edge-driven slave responds at the stated limit and one
+clock late in all four modes at D = 2, 4, 5 and 10. The service tests
+also use a two-clock pipeline for SPI. The Manchester tests issue the
+original setup instructions through the RP model's injection path,
+including already-present and delayed events. Filtering stays off.
+The tests do not equate
 asynchronous sampling phases, pre-start reset waveforms, host transport
 timing, same-edge host races, DMA bandwidth or analog behavior. The RP
 model retries a blocked autopush IN atomically and reads the pre-refill
@@ -597,11 +676,15 @@ from runs verdicts.
 
 The separate cocotb runner builds 64-word IMEM with engine link present.
 The host reads the version and link capability, then loads the converted
-words and reported register values over the package pins. Synthetic 50 MHz
-SM profiles exercise one tick per core clock. Every clock, including reset
-and loading, compares dedicated outputs, bidirectional data and enables with
-the Chip reference. Independent protocol checks decode WS2812 pulses, UART
-frames, PWM duty cycles, SPI CS timing and bits for both clock phases
-under the separate profile, and HUB75 row data, LATCH and OEn durations. This is RTL simulation.
-External devices, gate timing, physical waveforms and service bandwidth
-remain unverified.
+words and reported register values over the package pins. Every clock,
+including reset and loading, compares dedicated outputs, bidirectional
+data and enables with the Chip reference. The twelve cases include
+WS2812, UART TX, PWM, SPI CS for both phases under the separate profile,
+HUB75 row, Manchester RX and differential Manchester TX. These use
+synthetic 50 MHz SM ticks. Four plain SPI cases cover modes 0 through 3
+with the RTL input synchronizer at D = 2 and 5. The slave responds before
+the edge two or eight core clocks after the output transition, respectively.
+MOSI and RX are correct at those limits. With one more clock of latency,
+MOSI remains correct and RX samples the previous bit. The tests use
+simulation at the package interface. External devices, gate timing,
+physical waveforms and service bandwidth remain unverified.

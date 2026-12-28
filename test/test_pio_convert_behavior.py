@@ -15,6 +15,7 @@ FIXTURES = ROOT / "test/fixtures/pico_examples"
 SELECTORS = dict(
     X=0,
     Y=1,
+    OSR=2,
     PINS=4,
     ISR=3,
     SHIFTCTRL=16,
@@ -63,7 +64,7 @@ def pair(meta, result, **rp_config):
     for reg, value in result.report["registers"].items():
         if value is not None:
             engine.step(word_write=(SELECTORS[reg], value))
-    engine.step(control=RESUME if {"ISR", "X", "Y"} & result.report["registers"].keys() else START)
+    engine.step(control=RESUME if {"ISR", "OSR", "X", "Y"} & result.report["registers"].keys() else START)
     return rp, engine
 
 
@@ -397,7 +398,10 @@ pio_sm_set_enabled(pio, sm, true);
         self.assertEqual(result.verdict, "unchanged")
         self.assertIn("RESUME", result.report["setup"][-1])
         trace = Trace(meta, result, set_base=3, set_count=2, pins=8, directions=24)
-        trace.rp.x, trace.rp.y = 5, 7
+        for instruction in (0xE025, 0xE047, 0xE001, 0xE083):
+            trace.rp.exec(instruction)
+            trace.rp.tick()
+            self.assertIsNone(trace.rp.stall)
         for _ in range(40):
             trace.step(drain=True)
         self.assertEqual(trace.pushes, 10)

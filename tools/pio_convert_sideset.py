@@ -53,7 +53,7 @@ def _incoming(code, edges, c, initial):
     incoming = [set() for _ in code]
     may_stall = [set() for _ in code]
     visited = set()
-    work = [(c["entry"], initial, 32)]
+    work = [(c["entry"], initial, 0 if "initial_osr" in c else 32)]
     while work:
         pc, state, count = work.pop()
         if (pc, state, count) in visited:
@@ -244,12 +244,7 @@ def _arrange(p, code, c, parts, loops, hardware, order, clear, rules):
     n = len(code)
     bottom, top = p.meta["wrapTarget"], p.meta["wrap"]
     sequence = list(range(n))
-    preload = any(c[k] for k in ("initial_x", "initial_y", "initial_isr"))
-    if preload and c["entry"]:
-        if (bottom, top) != (0, n - 1) or loops or ".origin" in p.locations or p.address_data:
-            raise Refusal(c["entry"], order[0], "cannot rotate this wrap for RESUME at PC 0")
-        sequence = sequence[c["entry"] :] + sequence[: c["entry"]]
-        bottom, top = sequence[0], sequence[-1]
+    preload = any(c[k] for k in ("initial_x", "initial_y", "initial_isr")) or "initial_osr" in c
     words, source, targets, labels = [], [], {}, {}
 
     def emit(pc, ins, target=None):
@@ -332,7 +327,7 @@ def _arrange(p, code, c, parts, loops, hardware, order, clear, rules):
     )
 
 
-def search(p, code, edges, c, missing, initial_windows, issue, require):
+def search(p, code, edges, c, missing, initial_windows, issue, require, *, startup_pull=False):
     ss = p.meta["sideset"]
     width = ss["size"] - ss["optional"]
     bits = range(width)
@@ -365,6 +360,12 @@ def search(p, code, edges, c, missing, initial_windows, issue, require):
     for hardware in bits:
         try:
             plan = _build(p, code, edges, c, incoming, may_stall, hardware, bits)
+            # A one-shot PULL has a stronger requirement than an in-loop
+            # service condition. B would shorten the delay *after* release
+            # by one for an initially empty TX FIFO. Try the next assignment.
+            if startup_pull and "B" in plan.rules[0].values():
+                bit = next(b for b, rule in plan.rules[0].items() if rule == "B")
+                raise Refusal(0, bit, "moving startup PULL shortens the delay after a stall")
             errors = []
             mapping, waits, regs = config.route(
                 p, code, c, missing.copy(), lambda *args: errors.append(args), initial_windows, plan

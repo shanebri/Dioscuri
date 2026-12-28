@@ -1,4 +1,4 @@
 {
-  "manchester_rx": {"in_base": 2, "jmp_pin": 2},
-  "manchester_tx": {"side_base": 2, "initial_pins": 0, "initial_dirs": 4}
+  "manchester_rx": {"params": {"pin": 2}},
+  "manchester_tx": {"params": {"pin": 2}}
 }

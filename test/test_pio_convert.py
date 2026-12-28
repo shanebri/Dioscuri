@@ -169,9 +169,13 @@ sm_config_set_clkdiv(&cfg, 2.5f);
 
     def test_shared_sdk_and_host_diagnostics(self):
         for result in cv.convert_file(FIXTURES / "spi.pio"):
-            self.assertTrue({"sync", "sdk"} <= codes(result))
+            if result.name.endswith("_cs"):
+                self.assertIn("osr_observer", codes(result))
+                self.assertEqual(result.verdict, "needs_edits")
+            else:
+                self.assertEqual(result.verdict, "unchanged")
+                self.assertEqual(result.report["conditions"][-1]["N"], 2)
             self.assertEqual(result.report["config"]["push_threshold"], 8)
-            self.assertEqual(result.verdict, "needs_edits")
         for result in cv.convert((FIXTURES / "spi.pio").read_text()):
             self.assertIn("push_threshold", result.report["missing"])
         i2c, _ = cv.convert_file(FIXTURES / "i2c.pio")
@@ -192,10 +196,12 @@ pio_sm_set_enabled(pio, sm, true);
             setup.replace("pio_sm_exec", "if (mode) pio_sm_exec"),
             setup.replace("pio_sm_exec", "pio_sm_set_enabled(pio, sm, true);\npio_sm_exec"),
             setup.replace("pio_sm_exec(pio, sm", "pio_sm_exec(pio, other"),
-            setup.replace("pio_encode_set(pio_x, 3)", "pio_encode_pull(false,true)"),
         ):
             with self.subTest(bad=bad):
                 self.assertIn("sdk", codes(convert(bad)))
+        pull = setup.replace("pio_encode_set(pio_x, 3)", "pio_encode_pull(false,true)")
+        self.assertEqual(convert(pull).report["startup"]["kind"], "pull")
+        self.assertIn("startup", codes(convert(pull.replace("false,true", "false,false"))))
         self.assertEqual(convert(setup).report["registers"]["X"], 3)
         self.assertEqual(convert(setup, initial_x=1).report["registers"]["X"], 1)
         need_pins = setup.replace("pio_x, 3", "pio_pindirs, 0")
