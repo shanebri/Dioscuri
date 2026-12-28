@@ -165,6 +165,76 @@ directions itself, or side-set pins overlap another output group, the verdict
 stays `needs_edits` and names the instruction and bit that failed. Side-set of
 directions follows the same rules with `set pindirs` and pads.
 
+## Amendment 3: C startup code
+
+The reader still never runs C. It now follows more of the straight-line setup
+between `pio_sm_init` and enabling the state machine.
+
+**Expressions.** Integer and boolean expressions are evaluated from literals,
+`#define` and `const` constants in the same block, the program's public symbols,
+and values the sidecar supplies for named function parameters:
+`"params": {"pin_sck": 4, "cpol": false, "n_bits": 8}`. This includes shifts,
+masks, casts and `a ? b : c`. An unsupplied parameter leaves the field missing and
+the report names the parameter. It is never guessed. Explicit sidecar fields still win.
+
+**Instructions issued before enable**, in order, as one sequence:
+
+| Instruction | Result |
+| --- | --- |
+| SET, and MOV or OUT between registers, with known values | initial register, pin or direction state |
+| `pio_sm_put` then PULL, before enable | the same, with the word consumed by the setup |
+| JMP to a program address | the entry point |
+| a final blocking PULL or a final WAIT PIN, GPIO | a **startup word** that runs once before the entry |
+| anything else, or any of these after enable | `needs_edits`, as before |
+
+A startup word keeps its delay and its side-set, with mandatory side-set reading as
+0 when the C code sets none. It goes directly before the entry instruction, or ends
+in a JMP that spends one of its own delay ticks, so the first program instruction
+runs exactly as many ticks after the stall ends as on the RP2040. If neither fits,
+the verdict stays `needs_edits`. A startup word is not part of the wrap loop.
+
+Preloaded registers need RESUME at address 0. When the entry is elsewhere and there
+is no startup word, address 0 holds a JMP to it. That delays only the start, which
+the host chooses anyway, and touches no pin, queue or flag.
+
+An event that satisfies a startup WAIT and ends before the engine starts is missed.
+The RP2040 has the same gap, though a shorter one. The setup steps say so.
+
+**Output inversion.** `gpio_set_outover` maps to `output_invert`, a GPIO mask. NORMAL
+is no change. INVERT is exact for a pin driven only by side-set or SET: the converter
+flips those values and the initial level. For any other pin it needs edits. This
+covers SPI modes 2 and 3.
+
+## Amendment 4: input timing instead of synchronizer bypass
+
+An RP2040 program can bypass its input synchronizer. This chip cannot: IN at a core
+clock edge sees the level the pin had two core clocks (40 ns) earlier. That is
+invisible if the external device settles its data early enough, as SPI devices do at
+moderate speed.
+
+Bypassing is now the condition `input_timing` when the bypassed pins are read only by
+IN PINS or MOV from PINS, and each read follows a change this program makes on an
+output, on every path. WAIT and `jmp pin` on a bypassed pin, and reads with no such
+earlier change, stay `needs_edits`.
+
+The report states the limit. `N` is the fewest ticks from the last output change
+before the read to the read itself, on any path, not counting a change made by the
+reading instruction. `D` is the divider. The device's data must reach the chip, from
+the output edge, within
+
+    (N x D - 2) x 20 ns
+
+which includes output delay, wiring, the device and input setup. If the rate is known
+and this is zero or less, the verdict is `needs_edits` with the largest SM rate that
+works. If the rate is unknown the report gives the formula and the smallest `D`.
+
+For both plain SPI programs `N` is 2, so `D` must be at least 2. SCK is then at most
+6.25 MHz, with 40 ns for the device. The sample is taken earlier than on the RP2040,
+never later, so hold time does not get worse.
+
+Evidence must show both sides of the limit, in the models and in RTL: a device that
+settles just inside it gives the RP2040's words, and one clock later does not.
+
 ## Not in version 1
 
 Running the mass campaign, downloading programs, pairing two state machines
