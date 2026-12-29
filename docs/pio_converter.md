@@ -235,6 +235,86 @@ never later, so hold time does not get worse.
 Evidence must show both sides of the limit, in the models and in RTL: a device that
 settles just inside it gives the RP2040's words, and one clock later does not.
 
+## Amendment 5: C blocks with several programs, and separate host files
+
+The 50-program batch ([results](pio_batch.md)) found two gaps. A `.pio` file whose C
+block sets up several programs, or uses a call the reader does not know, was refused
+whole. And most projects configure the state machine in separate C or C++ files, so
+49 of 50 programs needed settings copied by hand.
+
+The reader still never runs C, and still never guesses. It now follows a small subset
+of C by function and by statement instead of by text order.
+
+**Input.** `--host PATH`, repeatable, names C or C++ files. A directory is searched for
+C/C++ files that mention a program of the input. In the library:
+`convert(text, configs, host={"name.cpp": source})`. Without it nothing changes except
+that the file's own C block is read better. Host files are data. Every extracted value
+in the report names its file and line.
+
+**One program at a time.** Reading for program P starts at the function that calls
+`pio_sm_init` with P's configuration. Functions that only concern other programs have
+no effect on P. A call to a function whose source is present, matched by name and
+argument count, is followed with its arguments bound, to a fixed depth and never
+recursively. A function that returns a configuration, and one that receives it by
+pointer, both work. If the starting function's own parameters are unknown and it has
+exactly one call site, reading starts from that caller. If there are several possible
+starting functions that give different settings, the verdict stays `needs_edits` and
+the report lists them. The sidecar field `init` picks one by name.
+
+**Configuration objects** are tracked by identity, including struct members and
+globals. `pio_get_default_sm_config()` starts from the SDK's defaults, so wrap and
+side-set must then be shown to match the program's own. A wrap that differs is allowed
+only when the program cannot fall through its last word. When one state machine is
+initialized for one program and later sent to P by an injected jump, P inherits that
+machine's configuration.
+
+**Unknown values keep their name.** A member, index or call the reader cannot evaluate,
+such as `enc_pins.a` or `gpio_get(pin)`, becomes a named unknown. It is reported in
+`missing_params` with its text, and `params` can supply it under that text.
+
+| C construct | Treatment |
+| --- | --- |
+| `if`, `?:` with a known condition | the branch taken |
+| unknown condition, branch without setup effects | ignored |
+| unknown condition, branch that selects P's program over another's | P's branch, listed under `assumptions` |
+| unknown condition, branch that leaves the function with an error before setup | not taken, listed under `assumptions` |
+| any other unknown condition with setup effects | the affected fields are unknown |
+| loop around the whole setup | one pass, with the loop variable unknown |
+| loop with setup effects inside a setup | unknown, unless the bounds are known and small |
+| `#ifdef` or `#if defined` of a name defined nowhere in the input | false, listed under `assumptions`. Names set by the SDK or compiler stay unknown |
+| known harmless SDK calls (DMA, interrupts, pulls, GPIO function, clocks, delays, printing) | ignored |
+| other unknown call between P's first configuration call and its enable | `needs_edits`, unless the sidecar lists it in `ignore_calls` |
+| direct writes to PIO state machine registers or instruction memory | `needs_edits` |
+
+`sm_config_set_in_pin_count` has no effect on the RP2040, which always reads 32 pins.
+
+**Clock.** The divider is computed as the SDK does, in C integer and single-precision
+arithmetic, when `clk_sys_hz` is given. Without it the rate is missing, as before. This
+reports the rate the code really makes, which can differ from the rate it names.
+
+**Injected instructions.** Host code that sends the running state machine a known
+instruction this chip can also execute (a jump into P, or a word `translate_word`
+accepts) gives the condition `host_exec`: the program converts, and the listed host
+operations must be ported too. The report gives file, line and each instruction. An
+instruction that is unknown or not translatable stays `needs_edits`.
+
+**Pin numbers.** Most drivers take pins as arguments, so no source contains them, and
+this chip has its own pins anyway. `--assign-pins` fills unknowns that are used only as
+pin numbers with distinct free GPIO numbers and lists each under `assumptions`. It is
+off by default. Values that are not pins are never assigned.
+
+**Pass criteria.**
+
+1. The 36 official programs give the same verdicts and words as before, or better with
+   a reason.
+2. Settings extracted from the batch sources are compared, field by field, with the
+   hand-copied ones in `test/pio_batch/config.py`. Each field is a match, missing, or a
+   difference explained from the source line. No unexplained difference.
+3. No program that needed edits with hand settings now runs, unless the hand settings
+   are shown to be wrong.
+4. Programs not used while writing the reader are run through it as a held-out check,
+   and their extracted settings are read against the source by hand.
+
 ## Not in version 1
 
 Running the mass campaign, downloading programs, pairing two state machines
