@@ -1,0 +1,6 @@
+{
+  "spi_cpha0": {"params": {"pin_mosi": 2, "pin_miso": 3, "pin_sck": 4, "n_bits": 8, "cpol": false, "cpha": false}},
+  "spi_cpha1": {"params": {"pin_mosi": 2, "pin_miso": 3, "pin_sck": 4, "n_bits": 8, "cpol": false, "cpha": true}},
+  "spi_cpha0_cs": {"entry": 8, "params": {"pin_mosi": 2, "pin_miso": 3, "pin_sck": 4, "n_bits": 8, "cpol": false, "cpha": false}},
+  "spi_cpha1_cs": {"entry": 7, "params": {"pin_mosi": 2, "pin_miso": 3, "pin_sck": 4, "n_bits": 8, "cpol": false, "cpha": true}}
+}

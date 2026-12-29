@@ -1,0 +1,4 @@
+{
+  "manchester_rx": {"params": {"pin": 2}},
+  "manchester_tx": {"params": {"pin": 2}}
+}

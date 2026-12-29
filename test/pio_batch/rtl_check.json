@@ -1,0 +1,173 @@
+[
+ {
+  "id": 1,
+  "program": "ccount",
+  "clocks": 6008,
+  "pin_changes": 0,
+  "reached": 2,
+  "words": 2,
+  "tx_words": 4
+ },
+ {
+  "id": 2,
+  "program": "tone2",
+  "clocks": 6060,
+  "pin_changes": 197,
+  "reached": 6,
+  "words": 6,
+  "tx_words": 12
+ },
+ {
+  "id": 3,
+  "program": "pio_i2s_mclk",
+  "clocks": 6003,
+  "pin_changes": 5776,
+  "reached": 2,
+  "words": 2,
+  "tx_words": 4
+ },
+ {
+  "id": 5,
+  "program": "servo",
+  "clocks": 6071,
+  "pin_changes": 10,
+  "reached": 8,
+  "words": 8,
+  "tx_words": 13
+ },
+ {
+  "id": 7,
+  "program": "autobaud",
+  "clocks": 6036,
+  "pin_changes": 0,
+  "reached": 8,
+  "words": 8,
+  "tx_words": 6
+ },
+ {
+  "id": 9,
+  "program": "joybus",
+  "clocks": 6056,
+  "pin_changes": 84,
+  "reached": 23,
+  "words": 23,
+  "tx_words": 11
+ },
+ {
+  "id": 19,
+  "program": "djtag_tdo",
+  "clocks": 6053,
+  "pin_changes": 595,
+  "reached": 6,
+  "words": 7,
+  "tx_words": 45
+ },
+ {
+  "id": 20,
+  "program": "DmxInput",
+  "clocks": 6015,
+  "pin_changes": 0,
+  "reached": 11,
+  "words": 11,
+  "tx_words": 5
+ },
+ {
+  "id": 21,
+  "program": "DmxOutput",
+  "clocks": 6053,
+  "pin_changes": 190,
+  "reached": 7,
+  "words": 7,
+  "tx_words": 50
+ },
+ {
+  "id": 24,
+  "program": "pwm_one_bit_dither",
+  "clocks": 6057,
+  "pin_changes": 155,
+  "reached": 10,
+  "words": 10,
+  "tx_words": 10
+ },
+ {
+  "id": 30,
+  "program": "rmii_ethernet_phy_rx_data",
+  "clocks": 6088,
+  "pin_changes": 0,
+  "reached": 7,
+  "words": 7,
+  "tx_words": 4
+ },
+ {
+  "id": 31,
+  "program": "rmii_ethernet_phy_tx_data",
+  "clocks": 6055,
+  "pin_changes": 35,
+  "reached": 1,
+  "words": 1,
+  "tx_words": 45
+ },
+ {
+  "id": 33,
+  "program": "tmds_encode_1bpp",
+  "clocks": 6012,
+  "pin_changes": 0,
+  "reached": 10,
+  "words": 10,
+  "tx_words": 10
+ },
+ {
+  "id": 42,
+  "program": "pwm_cluster",
+  "clocks": 6030,
+  "pin_changes": 3,
+  "reached": 6,
+  "words": 6,
+  "tx_words": 12
+ },
+ {
+  "id": 43,
+  "program": "st7789_parallel",
+  "clocks": 6033,
+  "pin_changes": 105,
+  "reached": 2,
+  "words": 2,
+  "tx_words": 51
+ },
+ {
+  "id": 44,
+  "program": "cosmic_unicorn",
+  "clocks": 6004,
+  "pin_changes": 1154,
+  "reached": 24,
+  "words": 24,
+  "tx_words": 44
+ },
+ {
+  "id": 45,
+  "program": "HCSR04",
+  "clocks": 6024,
+  "pin_changes": 2,
+  "reached": 18,
+  "words": 19,
+  "tx_words": 5
+ },
+ {
+  "id": 47,
+  "program": "onewire_read_byte",
+  "clocks": 6004,
+  "pin_changes": 0,
+  "reached": 9,
+  "words": 9,
+  "tx_words": 7
+ },
+ {
+  "id": 48,
+  "program": "onewire_reset",
+  "clocks": 6039,
+  "pin_changes": 0,
+  "reached": 9,
+  "words": 9,
+  "tx_words": 4
+ }
+]
