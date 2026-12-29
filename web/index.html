@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bring your own .pio</title>
+<meta name="claude:search" content="Paste an RP2040 .pio program and watch it race: the RP2040 and the Dioscuri chip run it side by side on one shared clock, as logic analyzer waveforms, and any mismatch lights up red. Includes built-in examples, settings, fault injection and a gallery where people submit programs for others to watch. A PIO simulator and converter playground.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Bring your own .pio</h1>
+    <p>Your RP2040 program, raced against Dioscuri on one shared clock.</p>
+    <nav aria-label="Views">
+      <button id="tab-race" aria-pressed="true">Race</button>
+      <button id="tab-gallery" aria-pressed="false">Gallery</button>
+    </nav>
+  </div>
+</header>
+
+<main id="race" class="wrap">
+  <div class="load">
+    <label>Example <select id="example"></select></label>
+    <button id="paste">Paste your own</button>
+    <button id="open">Open files</button>
+    <input id="files" type="file" multiple accept=".pio,.c,.cc,.cpp,.cxx,.h,.hh,.hpp,.txt" hidden>
+    <label id="program-label" hidden>Program <select id="program"></select></label>
+    <button id="submit" class="right">Submit to gallery</button>
+  </div>
+  <p id="about"></p>
+
+  <section class="scope" aria-label="Waveform race">
+    <div class="score">
+      <div class="big"><b id="tick">0</b><span id="tick-label">ticks</span></div>
+      <div class="big" id="bad-box"><b id="bad">0</b><span id="bad-label">mismatches</span></div>
+      <div class="says"><strong id="headline" aria-live="polite">Loading</strong><span id="detail"></span></div>
+      <button id="first" hidden>Go to first mismatch</button>
+    </div>
+    <div class="screen"><canvas id="wave" role="img" aria-label="Waveforms"></canvas></div>
+    <canvas id="marks" aria-hidden="true"></canvas>
+    <input id="seek" type="range" min="0" max="1" value="0" aria-label="Position in the race">
+    <div class="play">
+      <button id="go" class="main">Play</button>
+      <button id="restart">Restart</button>
+      <button id="back" aria-label="Back one tick">−1</button>
+      <button id="step" aria-label="Forward one tick">+1</button>
+      <label>Speed <select id="speed"><option value="15">15 ticks/s</option><option value="60">60 ticks/s</option><option value="150" selected>150 ticks/s</option><option value="600">600 ticks/s</option><option value="3000">3,000 ticks/s</option></select></label>
+      <button id="out" aria-label="Show more ticks">Zoom out</button>
+      <button id="in" aria-label="Show fewer ticks">Zoom in</button>
+      <label class="check"><input id="stop" type="checkbox" checked> Pause at a mismatch</label>
+    </div>
+  </section>
+
+  <div class="cols">
+    <section>
+      <h2>Your program</h2>
+      <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="PIO source" wrap="off"></textarea>
+      <div id="host-files"></div>
+      <div class="row">
+        <button id="run" class="main">Race it</button>
+        <span id="engine" role="status">Starting Python</span>
+      </div>
+    </section>
+    <section>
+      <h2>Line by line</h2>
+      <p class="hint" id="lines-hint">Left is your source, right is what Dioscuri runs. Press “+1 tick” to break a line on purpose and see it caught.</p>
+      <div id="fault" class="fault" hidden><span id="fault-text"></span> <button id="unfault">Remove the fault</button></div>
+      <div class="scroll" id="lines"></div>
+    </section>
+  </div>
+
+  <section>
+    <h2>What both chips are given</h2>
+    <div class="fields" id="stim">
+      <label>TX words <input id="tx" value="auto" autocomplete="off"><small>auto, text, small, random, or 0x55, 7, 'hi'</small></label>
+      <label>Input pins <select id="inputs"><option value="auto">Pick for me</option><option value="serial">Serial bytes</option><option value="square">Square waves</option><option value="random">Random</option><option value="high">Held high</option><option value="low">Held low</option></select><small id="inputs-hint"></small></label>
+      <label>Ticks per input bit <input id="period" type="number" min="1" max="4096" value="8"></label>
+      <label>Host <select id="host-mode"><option value="fed">Keeps the FIFOs served</option><option value="slow">Falls behind</option></select></label>
+      <label>Race length <select id="ticks"><option value="500">500 ticks</option><option value="2000">2,000 ticks</option><option value="8000">8,000 ticks</option></select></label>
+      <label class="check"><input id="align" type="checkbox" checked> Line up FIFO waits<small>One chip waiting for data is hatched, not counted as a mismatch</small></label>
+    </div>
+  </section>
+
+  <details id="settings-box">
+    <summary><h2>Pin and shift settings</h2> <span id="settings-count"></span></summary>
+    <p class="hint">A .pio file rarely says which pins it uses. Settings marked “assumed” were filled in for you. Change any of them.</p>
+    <div class="fields" id="settings"></div>
+    <button id="reset-settings" hidden>Undo my changes</button>
+  </details>
+
+  <section id="verdict">
+    <h2>What the converter says</h2>
+    <p id="verdict-line"></p>
+    <ul id="reasons"></ul>
+  </section>
+</main>
+
+<main id="gallery" class="wrap" hidden>
+  <div class="row between">
+    <h2>Submitted by visitors</h2>
+    <input id="search" type="search" placeholder="Search" aria-label="Search the gallery">
+  </div>
+  <p id="gallery-note" role="status">Connecting to the gallery</p>
+  <div class="cards" id="cards"></div>
+  <h2>Built-in examples</h2>
+  <div class="cards" id="house"></div>
+</main>
+
+<footer class="wrap">
+  <p>The race compares two software models: a model of one RP2040 state machine written from its datasheet, and the reference model of the Dioscuri chip. It is not a recording of real chips. Both get the same inputs, and outputs are not wired back to inputs. One tick is one state machine cycle, so clock divider error is reported separately and not drawn.</p>
+  <p>Example programs are from <a href="https://github.com/raspberrypi/pico-examples">raspberrypi/pico-examples</a>, BSD-3-Clause (<a href="pico-examples-license.txt">license</a>). Python runs in your browser through <a href="https://github.com/pyodide/pyodide">Pyodide</a>, MPL-2.0. Racing sends nothing anywhere.</p>
+</footer>
+
+<dialog id="dialog">
+  <form id="form">
+    <h2>Submit to the gallery</h2>
+    <p id="submit-note"></p>
+    <label>Title <input id="s-title" maxlength="80" required></label>
+    <label>Your name, if you want it shown <input id="s-by" maxlength="60"></label>
+    <label>What should people watch for? <textarea id="s-about" maxlength="400" rows="3"></textarea></label>
+    <label>Link to the original <input id="s-link" type="url" maxlength="300" placeholder="https://"></label>
+    <label>License <input id="s-license" maxlength="60" placeholder="MIT, BSD-3-Clause, my own work"></label>
+    <label class="check"><input id="s-ok" type="checkbox" required> I may share this code, and everyone who opens this page can read it</label>
+    <p id="submit-error" role="alert"></p>
+    <div class="row"><button class="main" id="s-send">Submit</button><button type="button" id="s-cancel">Cancel</button></div>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>

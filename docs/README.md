@@ -29,6 +29,7 @@ The root [README](../README.md) is the entry point for users.
 - [IBM 3270 coax transmitter, receiver and terminal](protocols/3270-coax.md)
 - [ADAT optical audio, 8 channels, over both engines](protocols/adat.md)
 - [RP2040 `.pio` converter specification](pio_converter.md)
+- ["Bring your own .pio" web page](../web/README.md)
 - [Opt-in USB low-speed SETUP/ACK bench](usb_ls_setup_ack.md)
 - [Dual-engine stress, recovery and concurrent UART/SPI campaign](../tools/bringup/EXTENDED.md)
 - [FPGA v2 implementation attempts and timing headroom](fpga_bringup_v2_20261101.md)
