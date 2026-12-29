@@ -127,6 +127,12 @@
     <div class="row"><button class="main" id="s-send">Submit</button><button type="button" id="s-cancel">Cancel</button></div>
   </form>
 </dialog>
+<dialog id="handoff">
+  <h2>One step left, on GitHub</h2>
+  <p id="handoff-note"></p>
+  <textarea id="handoff-text" readonly rows="6" aria-label="Submission text" hidden></textarea>
+  <div class="row"><a id="handoff-link" class="button" target="_blank" rel="noopener">Open GitHub</a><button type="button" id="handoff-close">Close</button></div>
+</dialog>
 <script src="app.js"></script>
 </body>
 </html>

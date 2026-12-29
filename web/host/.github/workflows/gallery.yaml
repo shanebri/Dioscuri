@@ -1,0 +1,93 @@
+name: Gallery and page
+# Adding the "approved" label to an issue puts it in the gallery. Removing the label takes it out.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  issues:
+    types: [labeled, unlabeled, deleted]
+
+permissions: {}
+
+jobs:
+  review:
+    if: >-
+      github.event_name == 'issues' && (github.event.action == 'deleted' ||
+      (github.event.label.name == 'approved' && github.event.sender.login == github.repository_owner))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+    outputs:
+      changed: ${{ steps.review.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 20
+          persist-credentials: false
+      # The submission is only ever read from the event file, never placed in a command.
+      - id: review
+        run: python3 gallery.py review "$GITHUB_EVENT_PATH" "$RUNNER_TEMP/reply.md"
+      - name: Save the entry
+        if: steps.review.outputs.changed == 'true'
+        env:
+          TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A gallery
+          git commit -m "Update gallery entry from issue $NUMBER"
+          remote="https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git"
+          # Another approval may have been saved in the meantime.
+          for _ in 1 2 3 4 5; do
+            git push "$remote" HEAD:main && exit 0
+            git fetch --depth=20 "$remote" main && git rebase FETCH_HEAD
+          done
+          exit 1
+      - name: Reply on the issue
+        if: github.event.action != 'deleted'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+          UNDO: ${{ github.event.action == 'labeled' && steps.review.outputs.changed != 'true' }}
+        run: |
+          if [ -s "$RUNNER_TEMP/reply.md" ]; then
+            gh issue comment "$NUMBER" -R "$GITHUB_REPOSITORY" -F "$RUNNER_TEMP/reply.md"
+          fi
+          if [ "$UNDO" = true ]; then
+            gh issue edit "$NUMBER" -R "$GITHUB_REPOSITORY" --remove-label approved
+          fi
+
+  publish:
+    needs: review
+    # GitHub Pages needs a public repository on the free plan.
+    if: >-
+      !cancelled() && !github.event.repository.private &&
+      (github.event_name != 'issues' || needs.review.outputs.changed == 'true')
+    # Only the newest waiting run matters: each one publishes everything saved so far.
+    concurrency:
+      group: pages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - run: python3 gallery.py collect
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v5

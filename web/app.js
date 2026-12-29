@@ -416,8 +416,9 @@ function hostFiles() {
 }
 
 // --- gallery ---------------------------------------------------------------------------
-// One interface, two stores. Shared: the page's database, one document per person,
-// so nobody can change anyone else's entries. Local: this browser only.
+// One interface, three stores. Shared: the claude.ai page's database, one document per
+// person, so nobody can change anyone else's entries. GitHub: approved issues, published
+// with the page as gallery.json. Local: this browser only.
 const LIMIT = { source: 60000, person: 200000 };
 let store = null, entries = [], opened = "";
 const text = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
@@ -426,7 +427,7 @@ function tidy(id, owner, e) { // entries are written by other people: keep only 
   const s = e.stim && typeof e.stim === "object" ? e.stim : {}, r = e.result && typeof e.result === "object" ? e.result : {};
   const host = Object.fromEntries(Object.entries(e.host && typeof e.host === "object" ? e.host : {}).filter(([, v]) => typeof v === "string").slice(0, 12));
   return {
-    id, owner, title: text(e.title, 80) || "Untitled", by: text(e.by, 60), note: text(e.about, 400), link: text(e.link, 300), license: text(e.license, 60),
+    id, owner, title: text(e.title, 80) || "Untitled", by: text(e.by, 110), note: text(e.about, 400), link: text(e.link, 300), license: text(e.license, 60),
     source: text(e.source, LIMIT.source), program: text(e.program, 80), host, given: e.given && typeof e.given === "object" ? e.given : {}, at: +e.at || 0,
     stim: { tx: text(s.tx, 4000) || "auto", inputs: text(s.inputs, 12) || "auto", period: +s.period || 8, host_mode: s.host_mode === "slow" ? "slow" : "fed", ticks: +s.ticks || 2000, align: s.align !== false },
     result: { verdict: text(r.verdict, 12), bad: Number.isInteger(r.bad) ? r.bad : null, ticks: +r.ticks || 0, thumb: (Array.isArray(r.thumb) ? r.thumb : []).slice(0, 2).map((p) => (Array.isArray(p) ? p : []).slice(0, 2).map((x) => text(x, 160))) },
@@ -469,6 +470,36 @@ async function sharedStore(db) {
       const items = { ...snap.data().items }; delete items[entry.id]; await save(entry.owner, items);
     },
     mine: (entry) => owner || entry.owner === me,
+  };
+}
+// Submitting on the public page opens a GitHub issue. host/gallery.py reads it back, so the two must agree.
+const INTRO = "Submitted from the Bring your own .pio page. Please leave the text below as it is.";
+function issueBody(e) {
+  const block = (name, kind, s) => {
+    const longest = Math.max(2, ...(s.match(/`+/g) || []).map((x) => x.length)), fence = "`".repeat(longest + 1);
+    return `### ${name}\n\n${fence}${kind}\n${s}\n${fence}`;
+  };
+  const { title, by, about, link, license, program, given: settings, stim: stimulus } = e;
+  return [INTRO, block("Program", "pio", e.source), ...Object.entries(e.host).map(([n, s]) => block("File " + n, "c", s)),
+    block("Details", "json", JSON.stringify({ title, by, about, link, license, program, settings, stimulus }, null, 1))].join("\n\n");
+}
+function githubStore({ repository, entries: list }) {
+  const items = Object.entries(list).map(([id, e]) => tidy(id, "", e)).filter(Boolean).sort((a, b) => b.at - a.at);
+  return {
+    shared: true, canWrite: true, note: "", mine: () => false, start: () => got(items),
+    submitNote: "This opens a GitHub issue with your program in it, so you need a GitHub account. The issue is public under your GitHub name. The program joins the gallery once the owner approves it.",
+    async add(_, e) {
+      const body = issueBody(e).replace(/\r\n/g, "\n"); if (body.length > LIMIT.source) throw new Error("large");
+      const to = (b) => `https://github.com/${repository}/issues/new?` + new URLSearchParams({ title: "Gallery: " + e.title, body: b });
+      const whole = to(body), fits = whole.length < 6000; // GitHub refuses much longer links
+      const paste = $("handoff-text"); paste.value = body; paste.hidden = fits; $("handoff-link").href = fits ? whole : to("");
+      let copied = false; if (!fits) try { await navigator.clipboard.writeText(body); copied = true; } catch {}
+      $("handoff-note").textContent = fits ? "Your program is filled in. Press the green button on GitHub to send it."
+        : copied ? "This program is too long to fill in for you, so it has been copied. On GitHub, paste it into the description, then press the green button."
+          : "This program is too long to fill in for you. Copy the text below, paste it into the description on GitHub, then press the green button.";
+      $("handoff").showModal(); if (!fits && !copied) paste.select();
+      return "handoff";
+    },
   };
 }
 function note(message) { $("gallery-note").textContent = message; $("gallery-note").hidden = !message; }
@@ -539,7 +570,9 @@ function route() {
 }
 async function connect() {
   let db = null;
-  try { if (self.claude && claude.use) db = await claude.use("db"); store = db ? await sharedStore(db) : localStore(); } catch { store = localStore(); }
+  try { if (self.claude && claude.use) db = await claude.use("db"); store = db ? await sharedStore(db) : null; } catch {}
+  if (!store) try { const r = await fetch("gallery.json", { cache: "no-cache" }); if (r.ok) store = githubStore(await r.json()); } catch {}
+  store = store || localStore();
   store.start();
 }
 
@@ -592,7 +625,7 @@ document.addEventListener("keydown", (e) => { if (e.key === " " && e.target === 
 
 $("submit").onclick = () => {
   $("submit-error").textContent = "";
-  $("submit-note").textContent = !store ? "The gallery is still connecting." : store.shared
+  $("submit-note").textContent = !store ? "The gallery is still connecting." : store.submitNote ? store.submitNote : store.shared
     ? "Everyone who can open this page will be able to watch it, read the code and see the settings." + (T() && T().fault != null ? " The fault you added is left out." : "")
     : store.note;
   $("s-send").disabled = !store || !store.canWrite;
@@ -601,6 +634,7 @@ $("submit").onclick = () => {
   else if (!$("s-title").value) $("s-title").value = cur.name || "";
   $("dialog").showModal();
 };
+$("handoff-close").onclick = () => $("handoff").close();
 $("s-cancel").onclick = () => $("dialog").close();
 $("form").onsubmit = async (e) => {
   e.preventDefault();
@@ -612,11 +646,12 @@ $("form").onsubmit = async (e) => {
     const { fault, ...rest } = resultOf(res), id = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => (b % 36).toString(36)).join("");
     let result = rest;
     if (T() && T().fault != null) result = { ...rest, bad: null, thumb: [] };
-    await store.add(id, { title: v("s-title"), by: v("s-by"), about: v("s-about"), link, license: v("s-license"), source: cur.text, program: res.name, host: cur.host, given: cur.given, stim: cur.stim, result, at: Date.now() });
-    $("dialog").close(); $("form").reset();
+    const next = await store.add(id, { title: v("s-title"), by: v("s-by"), about: v("s-about"), link, license: v("s-license"), source: cur.text, program: res.name, host: cur.host, given: cur.given, stim: cur.stim, result, at: Date.now() });
+    $("dialog").close(); $("form").reset(); if (next === "handoff") return;
     location.hash = "gallery"; view("gallery");
   } catch (x) {
-    error(x && x.message === "full" ? "You have used all your gallery space. Remove one of your older programs first."
+    error(x && x.message === "large" ? "This is too large for a GitHub issue. Keep the program and its C files under 60,000 characters in total."
+      : x && x.message === "full" ? "You have used all your gallery space. Remove one of your older programs first."
       : x && x.code === "invalid_argument" ? "You can watch here, but the owner has not given you permission to submit." : "It was not saved. Check your connection and try again.");
   } finally { $("s-send").disabled = false; $("s-send").textContent = "Submit"; }
 };

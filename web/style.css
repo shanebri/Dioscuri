@@ -83,6 +83,9 @@ footer p{max-width:85ch}a{color:var(--chip)}
 dialog{border:0;border-radius:12px;background:var(--bg);color:var(--ink);width:min(520px,calc(100vw - 24px));padding:20px}
 dialog::backdrop{background:#0009}
 dialog h2{margin-top:0}
+.button{display:inline-flex;align-items:center;min-height:44px;border-radius:6px;padding:8px 12px;font-weight:600;text-decoration:none;background:var(--field);color:#fff}
+#handoff textarea{width:100%;font:13px "JetBrains Mono",monospace}
+[hidden]{display:none!important}
 form label:not(.check){display:grid;gap:4px;margin-top:12px;font-weight:600}
 form label input:not([type=checkbox]),form textarea{width:100%;font-weight:400}
 form .check{margin-top:14px;align-items:flex-start}

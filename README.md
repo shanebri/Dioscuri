@@ -6,6 +6,12 @@ engine link. It is a PIO-inspired protocol engine for the Jane Street ASIC compe
 **8×4 Tiny Tapeout tiles on IHP CMOS5L**. Protocol timing and framing are firmware.
 The old accumulator and dedicated UART transmitter have been replaced.
 
+[![An RP2040 program racing against Dioscuri on one shared clock, with an injected one-tick fault marked in red](docs/images/pio-race.gif)](https://shanebri.github.io/bring-your-own-pio/)
+
+**[Bring your own .pio](https://shanebri.github.io/bring-your-own-pio/):** paste an RP2040 program and watch it
+race against Dioscuri in your browser. Both sides are software models. The clip shows a one-tick fault added
+on purpose, caught at tick 32. [How it works](web/README.md).
+
 - Two independent state machines, each with 64 words of 16-bit writable
   instruction memory, programmable entry point and zero-overhead wrap.
 - 32-bit OSR, ISR, X and Y; shifts of 1–32 bits in either direction.
