@@ -9,12 +9,14 @@ import sys
 __all__ = ["parse", "convert", "convert_file", "Result", "translate_word"]
 
 if __package__:
+    from . import pio_convert_host as host_reader
     from . import pioasm, pio_convert_analysis as analysis, pio_convert_config as config
     from . import pio_convert_sideset as sideset
     from . import pio_convert_startup as startup
     from .pio_convert_frontend import Instruction, decode, parse, read_programs
 else:
     import pioasm
+    import pio_convert_host as host_reader
     import pio_convert_analysis as analysis
     import pio_convert_config as config
     import pio_convert_sideset as sideset
@@ -203,7 +205,7 @@ def _layout(p, code, c, waits, report, issue, plan=None):
     return asm, words
 
 
-def _lower(p, blocks, overrides, peers, force, symbols):
+def _lower(p, blocks, overrides, peers, force, symbols, assign):
     report = dict(
         name=p.name,
         line=p.line,
@@ -230,7 +232,9 @@ def _lower(p, blocks, overrides, peers, force, symbols):
             report["verdict"] = severity
 
     def require(code, line, message, **fields):
-        if code != "irq_service" and any(item["code"] == code for item in report["conditions"]):
+        if code not in ("irq_service", "host_exec") and any(
+            item["code"] == code for item in report["conditions"]
+        ):
             return
         report["conditions"].append(dict(code=code, line=line, message=message, **fields))
 
@@ -253,10 +257,10 @@ def _lower(p, blocks, overrides, peers, force, symbols):
         return result
     try:
         values, c, missing, locations, initial_windows, deferred, tx, missing_params = config.configure(
-            p, blocks, overrides, issue, symbols
+            p, blocks, overrides, issue, symbols, report, assign
         )
         report["rate"] = config.clock(values, locations, p, missing, issue)
-    except (ValueError, OverflowError, TypeError) as exc:
+    except (ValueError, ArithmeticError, TypeError, IndexError, RecursionError) as exc:
         issue("config", p.line, f"Invalid configuration ({exc})")
         return result
     report.update(config=values, initial_tx=tx, missing_params=missing_params)
@@ -270,11 +274,11 @@ def _lower(p, blocks, overrides, peers, force, symbols):
             return result
     for pc, (i, line) in enumerate(zip(instructions, p.lines)):
         if i.irq and i.arg & 16:
-            if "sm" not in overrides and pc in peers:
+            if "sm" not in c and pc in peers:
                 missing.add("sm")
                 issue("relative", line, "Potential shared relative IRQ needs the RP2040 SM number")
             else:
-                default = "sm" not in overrides
+                default = "sm" not in c
                 sm = c.setdefault("sm", 0)
                 values["sm"] = sm
                 instructions[pc] = _resolve_irq(i, sm)
@@ -390,6 +394,32 @@ def _lower(p, blocks, overrides, peers, force, symbols):
             report["setup"].append(
                 f"Poll and service local IRQ {flag} via host IRQ/IRQ_SET. No interrupt pin."
             )
+    for event in report["host_exec"]:
+        word = event["word"]
+        try:
+            if word is None or not 0 <= word <= 65535:
+                raise ValueError("unknown instruction")
+            if word < 8192 and layout["wrap"] >= 32:
+                raise ValueError("running JMP page is ambiguous")
+            event["translated"] = translate_word(
+                word,
+                ss,
+                sm=c.get("sm"),
+                gpio_map={pin: port["input"] for pin, port in mapping.items()},
+                in_base=c.get("in_base"),
+                pc_map=dict(enumerate(layout["addresses"], layout["origin"])),
+                pc=layout["origin"],
+            )
+            require(
+                "host_exec",
+                event["line"],
+                "Port injected instruction " + event["instruction"],
+                file=event["file"],
+                word=word,
+                translated=event["translated"],
+            )
+        except ValueError as exc:
+            issue("sdk", event["line"], f"Untranslatable host EXEC ({exc})")
     if result.verdict not in order[:2]:
         report["conditions"].clear()
     report["setup"].extend(item["message"] for item in report["conditions"] if item["code"] == "input_timing")
@@ -421,29 +451,70 @@ def _shared_flags(programs, configs):
     return shared
 
 
-def convert(text, configs=None, *, force=False):
-    """Return one Result per .program. configs is keyed by program name."""
+def convert(text, configs=None, *, force=False, host=None, assign_pins=False, source="<pio>"):
+    """Return one Result per .program. configs is keyed by program name.
+
+    host maps filenames to C/C++ text, without includes or filesystem access.
+    assign_pins opts into substitution of otherwise unknown pin numbers.
+    """
     scope, programs = read_programs(text)
     if configs is None:
         configs = {}
     if not isinstance(configs, dict) or set(configs) - {p.name for p in programs}:
         raise ValueError("sidecar must be an object keyed by known program names")
     blocks = [(p.name, *b) for p in [scope] + programs for b in p.blocks]
+    blocks = host_reader.Index(blocks, host or {}, source, programs)
     shared = _shared_flags(programs, configs)
     return [
-        _lower(p, blocks, configs.get(p.name, {}), peers, force, scope.meta["publicSymbols"])
+        _lower(p, blocks, configs.get(p.name, {}), peers, force, scope.meta["publicSymbols"], assign_pins)
         for p, peers in zip(programs, shared)
     ]
 
 
-def convert_file(path, config_path=None, *, force=False):
+def _host_text(path):
+    if not path.is_file() or path.stat().st_size > 2_000_000:
+        raise ValueError(f"Expected a regular host file up to 2 MB: {path}")
+    return path.read_text(errors="replace")
+
+
+def convert_file(path, config_path=None, *, force=False, host=None, assign_pins=False):
     path = Path(path)
     if config_path is None:
         adjacent = path.parent / "config" / (path.stem + ".json")
         if adjacent.is_file():
             config_path = adjacent
     configs = json.loads(Path(config_path).read_text()) if config_path else None
-    results = convert(path.read_text(), configs, force=force)
+    text = path.read_text()
+    if host and not isinstance(host, dict):
+        programs = read_programs(text)[1]
+        files = {}
+        for location in [host] if isinstance(host, (str, Path)) else host:
+            item = Path(location)
+            if item.is_dir():
+                for child in sorted(item.rglob("*")):
+                    if (
+                        not child.is_symlink()
+                        and child.is_file()
+                        and child.suffix.lower()
+                        in (
+                            ".c",
+                            ".cc",
+                            ".cpp",
+                            ".cxx",
+                            ".h",
+                            ".hh",
+                            ".hpp",
+                            ".hxx",
+                            ".ino",
+                        )
+                    ):
+                        data = _host_text(child)
+                        if any(p.name in data for p in programs):
+                            files[str(child)] = data
+            else:
+                files[str(item)] = _host_text(item)
+        host = files
+    results = convert(text, configs, force=force, host=host, assign_pins=assign_pins, source=str(path))
     for result in results:
         result.report.update(source=str(path), sidecar=str(config_path) if config_path else None)
     return results
@@ -456,6 +527,8 @@ def main():
     parser.add_argument(
         "--force", action="store_true", help="also emit marked unverified images when encodable"
     )
+    parser.add_argument("--host", action="append", type=Path, help="C/C++ file or directory (repeatable)")
+    parser.add_argument("--assign-pins", action="store_true", help="assign unbound pin-only parameters")
     parser.add_argument("--config", type=Path, help="explicit JSON sidecar for one input")
     parser.add_argument("-o", "--output", type=Path, help="write files under DIR/<source-stem>/")
     args = parser.parse_args()
@@ -467,7 +540,9 @@ def main():
     failed = False
     for path in args.files:
         try:
-            for result in convert_file(path, args.config, force=args.force):
+            for result in convert_file(
+                path, args.config, force=args.force, host=args.host, assign_pins=args.assign_pins
+            ):
                 if args.output:
                     result.write(args.output / path.stem)
                 r = result.report

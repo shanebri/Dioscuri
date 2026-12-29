@@ -1,0 +1,5003 @@
+{
+ "counts": {
+  "host": {
+   "unchanged": 4,
+   "needs_edits": 45,
+   "cannot_run": 1
+  },
+  "assign_pins": {
+   "unchanged": 12,
+   "needs_edits": 36,
+   "converted": 1,
+   "cannot_run": 1
+  },
+  "params": {
+   "unchanged": 13,
+   "needs_edits": 35,
+   "converted": 1,
+   "cannot_run": 1
+  }
+ },
+ "fields": {
+  "match": 218,
+  "missing": 148,
+  "different": 26
+ },
+ "source_only": 67,
+ "programs": [
+  {
+   "id": 1,
+   "program": "ccount",
+   "host": "unchanged",
+   "assign_pins": "unchanged",
+   "params": "unchanged",
+   "assumptions": {
+    "host": [],
+    "assign_pins": [],
+    "params": []
+   },
+   "missing_params": [],
+   "conditions": [
+    "host_exec"
+   ],
+   "fields": {
+    "initial_x": {
+     "status": "match",
+     "hand": 0,
+     "extracted": 0,
+     "file": "cores/rp2040/ccount.pio",
+     "line": 31
+    },
+    "initial_y": {
+     "status": "match",
+     "hand": 0,
+     "extracted": 0,
+     "file": "cores/rp2040/ccount.pio",
+     "line": 32
+    }
+   },
+   "source_only": {
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "cores/rp2040/ccount.pio",
+     "line": 30
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "cores/rp2040/ccount.pio",
+     "line": 28,
+     "name": "ccount_program_init",
+     "caller": "ccount_program_init"
+    }
+   ],
+   "host_exec": [
+    {
+     "file": "cores/rp2040/ccount.pio",
+     "line": 39,
+     "word": 41154,
+     "translated": 41154
+    },
+    {
+     "file": "cores/rp2040/ccount.pio",
+     "line": 40,
+     "word": 32768,
+     "translated": 32768
+    },
+    {
+     "file": "cores/rp2040/ccount.pio",
+     "line": 41,
+     "word": 41153,
+     "translated": 41153
+    },
+    {
+     "file": "cores/rp2040/ccount.pio",
+     "line": 42,
+     "word": 32768,
+     "translated": 32768
+    },
+    {
+     "file": "cores/rp2040/ccount.pio",
+     "line": 43,
+     "word": 41154,
+     "translated": 41154
+    },
+    {
+     "file": "cores/rp2040/ccount.pio",
+     "line": 44,
+     "word": 32768,
+     "translated": 32768
+    },
+    {
+     "file": "cores/rp2040/ccount.pio",
+     "line": 45,
+     "word": 41153,
+     "translated": 41153
+    },
+    {
+     "file": "cores/rp2040/ccount.pio",
+     "line": 46,
+     "word": 32768,
+     "translated": 32768
+    }
+   ],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 2,
+   "program": "tone2",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "unchanged",
+   "assumptions": {
+    "params": [
+     {
+      "file": "cores/rp2040/Tone.cpp",
+      "line": 59,
+      "message": "Setup continues past error return for pin >= __GPIOCNT"
+     },
+     {
+      "file": "cores/rp2040/Tone.cpp",
+      "line": 70,
+      "message": "Setup continues past error return for !m"
+     },
+     {
+      "file": "cores/rp2040/Tone.cpp",
+      "line": 81,
+      "message": "Setup continues past error return for !_tone2Pgm.prepare(&newTone->pio, &newTone->sm, &newTone->off, pin, 1)"
+     },
+     {
+      "file": "cores/rp2040/Tone.cpp",
+      "line": 95,
+      "message": "!pio_sm_get_enabled(newTone->pio, newTone->sm) is true to enter the whole initialization"
+     },
+     {
+      "file": "cores/rp2040/Tone.cpp",
+      "line": 81,
+      "message": "Pre-configuration call prepare does not change the selected SM setup"
+     }
+    ]
+   },
+   "missing_params": [],
+   "conditions": [],
+   "fields": {
+    "side_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "cores/rp2040/tone2.pio",
+     "line": 49
+    },
+    "initial_dirs": {
+     "status": "match",
+     "hand": 4,
+     "extracted": 4,
+     "file": "cores/rp2040/tone2.pio",
+     "line": 47
+    },
+    "initial_x": {
+     "status": "match",
+     "hand": 1000,
+     "extracted": 1000,
+     "file": "cores/rp2040/Tone.cpp",
+     "line": 101
+    },
+    "initial_osr": {
+     "status": "match",
+     "hand": 1000,
+     "extracted": 1000,
+     "file": "cores/rp2040/Tone.cpp",
+     "line": 100
+    }
+   },
+   "source_only": {
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "cores/rp2040/tone2.pio",
+     "line": 50
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "cores/rp2040/tone2.pio",
+     "line": 45,
+     "name": "tone2_program_init",
+     "caller": "tone"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "unchanged"
+  },
+  {
+   "id": 3,
+   "program": "pio_i2s_mclk",
+   "host": "needs_edits",
+   "assign_pins": "unchanged",
+   "params": "unchanged",
+   "assumptions": {
+    "assign_pins": [
+     {
+      "message": "Assigned MCLK_pin to GPIO 0",
+      "parameter": "MCLK_pin",
+      "gpio": 0
+     }
+    ],
+    "params": []
+   },
+   "missing_params": [],
+   "conditions": [],
+   "fields": {
+    "set_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "libraries/I2S/src/pio_i2s.pio",
+     "line": 246
+    },
+    "set_count": {
+     "status": "match",
+     "hand": 1,
+     "extracted": 1,
+     "file": "libraries/I2S/src/pio_i2s.pio",
+     "line": 246
+    },
+    "initial_dirs": {
+     "status": "match",
+     "hand": 4,
+     "extracted": 4,
+     "file": "libraries/I2S/src/pio_i2s.pio",
+     "line": 244
+    }
+   },
+   "source_only": {
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "libraries/I2S/src/pio_i2s.pio",
+     "line": 247
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "libraries/I2S/src/pio_i2s.pio",
+     "line": 242,
+     "name": "pio_i2s_MCLK_program_init",
+     "caller": "pio_i2s_MCLK_program_init"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 4,
+   "program": "pio_i2s_out_slave_16",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [],
+   "conditions": [],
+   "fields": {
+    "out_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "libraries/I2S/src/pio_i2s.pio",
+     "line": 300
+    },
+    "out_count": {
+     "status": "match",
+     "hand": 1,
+     "extracted": 1,
+     "file": "libraries/I2S/src/pio_i2s.pio",
+     "line": 300
+    },
+    "in_base": {
+     "status": "match",
+     "hand": 3,
+     "extracted": 3,
+     "file": "libraries/I2S/src/pio_i2s.pio",
+     "line": 301
+    },
+    "jmp_pin": {
+     "status": "match",
+     "hand": 4,
+     "extracted": 4,
+     "file": "libraries/I2S/src/pio_i2s.pio",
+     "line": 291
+    },
+    "initial_dirs": {
+     "status": "match",
+     "hand": 4,
+     "extracted": 4,
+     "file": "libraries/I2S/src/pio_i2s.pio",
+     "line": 299
+    },
+    "fifo_join": {
+     "status": "match",
+     "hand": "tx",
+     "extracted": "tx",
+     "file": "libraries/I2S/src/pio_i2s.pio",
+     "line": 294
+    },
+    "out_right": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "libraries/I2S/src/pio_i2s.pio",
+     "line": 293
+    },
+    "autopull": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "libraries/I2S/src/pio_i2s.pio",
+     "line": 293
+    },
+    "pull_threshold": {
+     "status": "match",
+     "hand": 32,
+     "extracted": 32,
+     "file": "libraries/I2S/src/pio_i2s.pio",
+     "line": 293
+    }
+   },
+   "source_only": {
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "libraries/I2S/src/pio_i2s.pio",
+     "line": 296
+    },
+    "initial_x": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "libraries/I2S/src/pio_i2s.pio",
+     "line": 303
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "libraries/I2S/src/pio_i2s.pio",
+     "line": 278,
+     "name": "pio_i2s_out_slave_program_init",
+     "caller": "pio_i2s_out_slave_program_init"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 5,
+   "program": "servo",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [
+    "_attached"
+   ],
+   "conditions": [],
+   "fields": {
+    "side_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "libraries/Servo/src/servo.pio",
+     "line": 36
+    },
+    "initial_dirs": {
+     "status": "match",
+     "hand": 4,
+     "extracted": 4,
+     "file": "libraries/Servo/src/servo.pio",
+     "line": 34
+    },
+    "initial_isr": {
+     "status": "match",
+     "hand": 833333,
+     "extracted": 833333,
+     "file": "libraries/Servo/src/Servo.cpp",
+     "line": 97
+    },
+    "initial_x": {
+     "status": "missing",
+     "hand": 0,
+     "extracted": null,
+     "reason": "Servo.cpp:95-100 loads the example period into ISR and calls write(value) to supply the pulse before MOV X. Lines 123-139 clamp it, so zero is not a demonstrated preload."
+    }
+   },
+   "source_only": {
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "libraries/Servo/src/servo.pio",
+     "line": 37
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "libraries/Servo/src/servo.pio",
+     "line": 32,
+     "name": "servo_program_init",
+     "caller": "attach"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "unchanged"
+  },
+  {
+   "id": 6,
+   "program": "can2040",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [],
+   "conditions": [],
+   "fields": {
+    "out_base": {
+     "status": "missing",
+     "hand": 2,
+     "extracted": null,
+     "reason": "can2040.c:150-207 configures several SMs through registers. Lines 233 and 242 also patch instructions directly."
+    },
+    "out_count": {
+     "status": "missing",
+     "hand": 1,
+     "extracted": null,
+     "reason": "can2040.c:150-207 configures several SMs through registers. Lines 233 and 242 also patch instructions directly."
+    },
+    "in_base": {
+     "status": "missing",
+     "hand": 3,
+     "extracted": null,
+     "reason": "can2040.c:150-207 configures several SMs through registers. Lines 233 and 242 also patch instructions directly."
+    },
+    "jmp_pin": {
+     "status": "missing",
+     "hand": 3,
+     "extracted": null,
+     "reason": "can2040.c:150-207 configures several SMs through registers. Lines 233 and 242 also patch instructions directly."
+    },
+    "set_base": {
+     "status": "missing",
+     "hand": 2,
+     "extracted": null,
+     "reason": "can2040.c:150-207 configures several SMs through registers. Lines 233 and 242 also patch instructions directly."
+    },
+    "set_count": {
+     "status": "missing",
+     "hand": 1,
+     "extracted": null,
+     "reason": "can2040.c:150-207 configures several SMs through registers. Lines 233 and 242 also patch instructions directly."
+    },
+    "initial_dirs": {
+     "status": "missing",
+     "hand": 4,
+     "extracted": null,
+     "reason": "can2040.c:150-207 configures several SMs through registers. Lines 233 and 242 also patch instructions directly."
+    },
+    "irq_roles": {
+     "status": "missing",
+     "hand": {
+      "0": "host",
+      "2": "host",
+      "4": "cross_sm"
+     },
+     "extracted": null,
+     "reason": "The reader does not infer host or peer IRQ ownership from interrupt handlers."
+    },
+    "out_right": {
+     "status": "missing",
+     "hand": false,
+     "extracted": null,
+     "reason": "can2040.c:150-207 configures several SMs through registers. Lines 233 and 242 also patch instructions directly."
+    },
+    "in_right": {
+     "status": "missing",
+     "hand": false,
+     "extracted": null,
+     "reason": "can2040.c:150-207 configures several SMs through registers. Lines 233 and 242 also patch instructions directly."
+    }
+   },
+   "source_only": {},
+   "candidate_inits": [],
+   "host_exec": [],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 7,
+   "program": "autobaud",
+   "host": "needs_edits",
+   "assign_pins": "unchanged",
+   "params": "unchanged",
+   "assumptions": {
+    "assign_pins": [
+     {
+      "message": "Assigned rx_pin to GPIO 0",
+      "parameter": "rx_pin",
+      "gpio": 0
+     }
+    ],
+    "params": []
+   },
+   "missing_params": [
+    "div"
+   ],
+   "conditions": [],
+   "fields": {
+    "in_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "src/autobaud.pio",
+     "line": 31
+    },
+    "jmp_pin": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "src/autobaud.pio",
+     "line": 32
+    }
+   },
+   "source_only": {
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "src/autobaud.pio",
+     "line": 39
+    },
+    "initial_dirs": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "src/autobaud.pio",
+     "line": 33
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "src/autobaud.pio",
+     "line": 24,
+     "name": "autobaud_program_init",
+     "caller": "autobaud_program_init"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "unchanged"
+  },
+  {
+   "id": 8,
+   "program": "probe",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [
+    "PROBE_PIN_OFFSET",
+    "PROBE_PIN_SWCLK",
+    "PROBE_PIN_SWDIO",
+    "divider"
+   ],
+   "conditions": [],
+   "fields": {
+    "out_base": {
+     "status": "missing",
+     "hand": 3,
+     "extracted": null,
+     "file": "src/probe.pio",
+     "line": 108,
+     "reason": "probe.c:158 and probe.pio:102-118 depend on board-specific SWD and clock pin macros absent from these inputs."
+    },
+    "out_count": {
+     "status": "match",
+     "hand": 1,
+     "extracted": 1,
+     "file": "src/probe.pio",
+     "line": 108
+    },
+    "set_base": {
+     "status": "missing",
+     "hand": 3,
+     "extracted": null,
+     "file": "src/probe.pio",
+     "line": 109,
+     "reason": "probe.c:158 and probe.pio:102-118 depend on board-specific SWD and clock pin macros absent from these inputs."
+    },
+    "set_count": {
+     "status": "match",
+     "hand": 1,
+     "extracted": 1,
+     "file": "src/probe.pio",
+     "line": 109
+    },
+    "side_base": {
+     "status": "missing",
+     "hand": 2,
+     "extracted": null,
+     "file": "src/probe.pio",
+     "line": 105,
+     "reason": "probe.c:158 and probe.pio:102-118 depend on board-specific SWD and clock pin macros absent from these inputs."
+    },
+    "in_base": {
+     "status": "missing",
+     "hand": 3,
+     "extracted": null,
+     "file": "src/probe.pio",
+     "line": 113,
+     "reason": "probe.c:158 and probe.pio:102-118 depend on board-specific SWD and clock pin macros absent from these inputs."
+    },
+    "entry": {
+     "status": "match",
+     "hand": 3,
+     "extracted": 3,
+     "file": "src/probe.c",
+     "line": 165
+    },
+    "initial_dirs": {
+     "status": "missing",
+     "hand": 12,
+     "extracted": null,
+     "file": "src/probe.pio",
+     "line": 118,
+     "reason": "probe.c:158 and probe.pio:102-118 depend on board-specific SWD and clock pin macros absent from these inputs."
+    },
+    "out_right": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "src/probe.pio",
+     "line": 121
+    },
+    "autopull": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "src/probe.pio",
+     "line": 121
+    },
+    "in_right": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "src/probe.pio",
+     "line": 123
+    },
+    "autopush": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "src/probe.pio",
+     "line": 123
+    }
+   },
+   "source_only": {
+    "push_threshold": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 32,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "src/probe.pio",
+     "line": 123
+    },
+    "pull_threshold": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 32,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "src/probe.pio",
+     "line": 121
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "src/probe.c",
+     "line": 151,
+     "name": "probe_init",
+     "caller": "probe_init"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 9,
+   "program": "joybus",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [
+    "clk_sys_hz"
+   ],
+   "conditions": [],
+   "fields": {
+    "out_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "src/joybus.pio",
+     "line": 51
+    },
+    "out_count": {
+     "status": "match",
+     "hand": 1,
+     "extracted": 1,
+     "file": "src/joybus.pio",
+     "line": 51
+    },
+    "set_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "src/joybus.pio",
+     "line": 52
+    },
+    "set_count": {
+     "status": "match",
+     "hand": 1,
+     "extracted": 1,
+     "file": "src/joybus.pio",
+     "line": 52
+    },
+    "in_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "src/joybus.pio",
+     "line": 53
+    },
+    "entry": {
+     "status": "missing",
+     "hand": 5,
+     "extracted": null,
+     "reason": "joybus.pio:74,85 have different entry points (send 5 and receive 0). No init selector is supplied."
+    },
+    "sm_hz": {
+     "status": "missing",
+     "hand": 10000000,
+     "extracted": null,
+     "reason": "joybus.pio:59-62 divides integers before conversion to float. The hand rate assumes exact division. No system clock supplied."
+    },
+    "out_right": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "src/joybus.pio",
+     "line": 55
+    },
+    "autopull": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "src/joybus.pio",
+     "line": 55
+    },
+    "pull_threshold": {
+     "status": "match",
+     "hand": 9,
+     "extracted": 9,
+     "file": "src/joybus.pio",
+     "line": 55
+    },
+    "in_right": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "src/joybus.pio",
+     "line": 57
+    },
+    "autopush": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "src/joybus.pio",
+     "line": 57
+    },
+    "push_threshold": {
+     "status": "match",
+     "hand": 8,
+     "extracted": 8,
+     "file": "src/joybus.pio",
+     "line": 57
+    }
+   },
+   "source_only": {},
+   "candidate_inits": [
+    {
+     "file": "src/joybus.pio",
+     "line": 67,
+     "name": "joybus_program_send_init",
+     "caller": "joybus_send_bytes"
+    },
+    {
+     "file": "src/joybus.pio",
+     "line": 78,
+     "name": "joybus_program_receive_init",
+     "caller": "joybus_port_reset"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 10,
+   "program": "COMPLEX_CAPTURE",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [],
+   "conditions": [],
+   "fields": {
+    "in_base": {
+     "status": "missing",
+     "hand": 2,
+     "extracted": null,
+     "reason": "LogicAnalyzer.pio:297-317,483-575 requires an unspecified board build and complex-trigger support."
+    },
+    "jmp_pin": {
+     "status": "missing",
+     "hand": 1,
+     "extracted": null,
+     "reason": "LogicAnalyzer.pio:297-317,483-575 requires an unspecified board build and complex-trigger support."
+    },
+    "irq_roles": {
+     "status": "missing",
+     "hand": {
+      "0": "host",
+      "7": "cross_sm"
+     },
+     "extracted": null,
+     "reason": "The reader does not infer host or peer IRQ ownership from interrupt handlers."
+    },
+    "in_right": {
+     "status": "missing",
+     "hand": false,
+     "extracted": null,
+     "reason": "LogicAnalyzer.pio:297-317,483-575 requires an unspecified board build and complex-trigger support."
+    },
+    "autopush": {
+     "status": "missing",
+     "hand": true,
+     "extracted": null,
+     "reason": "LogicAnalyzer.pio:297-317,483-575 requires an unspecified board build and complex-trigger support."
+    },
+    "push_threshold": {
+     "status": "missing",
+     "hand": 29,
+     "extracted": null,
+     "reason": "LogicAnalyzer.pio:297-317,483-575 requires an unspecified board build and complex-trigger support."
+    }
+   },
+   "source_only": {},
+   "candidate_inits": [],
+   "host_exec": [],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 11,
+   "program": "FAST_CAPTURE",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [],
+   "conditions": [],
+   "fields": {
+    "in_base": {
+     "status": "missing",
+     "hand": 2,
+     "extracted": null,
+     "reason": "LogicAnalyzer.pio:297-317,483-575 requires an unspecified board build and complex-trigger support."
+    },
+    "jmp_pin": {
+     "status": "missing",
+     "hand": 1,
+     "extracted": null,
+     "reason": "LogicAnalyzer.pio:297-317,483-575 requires an unspecified board build and complex-trigger support."
+    },
+    "irq_roles": {
+     "status": "missing",
+     "hand": {
+      "0": "host"
+     },
+     "extracted": null,
+     "reason": "The reader does not infer host or peer IRQ ownership from interrupt handlers."
+    },
+    "in_right": {
+     "status": "missing",
+     "hand": false,
+     "extracted": null,
+     "reason": "LogicAnalyzer.pio:297-317,483-575 requires an unspecified board build and complex-trigger support."
+    },
+    "autopush": {
+     "status": "missing",
+     "hand": true,
+     "extracted": null,
+     "reason": "LogicAnalyzer.pio:297-317,483-575 requires an unspecified board build and complex-trigger support."
+    },
+    "push_threshold": {
+     "status": "missing",
+     "hand": 29,
+     "extracted": null,
+     "reason": "LogicAnalyzer.pio:297-317,483-575 requires an unspecified board build and complex-trigger support."
+    }
+   },
+   "source_only": {},
+   "candidate_inits": [
+    {
+     "file": "Firmware/LogicAnalyzer/LogicAnalyzer.pio",
+     "line": 243,
+     "name": "<fragment>",
+     "caller": "<fragment>"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 12,
+   "program": "POSITIVE_CAPTURE",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [
+    "INPUT_PIN_BASE",
+    "clk_sys_hz",
+    "freq",
+    "pinMap[triggerPin]"
+   ],
+   "conditions": [],
+   "fields": {
+    "in_base": {
+     "status": "missing",
+     "hand": 2,
+     "extracted": null,
+     "file": "Firmware/LogicAnalyzer/LogicAnalyzer.pio",
+     "line": 1178,
+     "reason": "LogicAnalyzer.pio:297-305,1125,1178,1187 needs the build's input base and board-specific pin map."
+    },
+    "jmp_pin": {
+     "status": "missing",
+     "hand": 2,
+     "extracted": null,
+     "file": "Firmware/LogicAnalyzer/LogicAnalyzer.pio",
+     "line": 1187,
+     "reason": "LogicAnalyzer.pio:297-305,1125,1178,1187 needs the build's input base and board-specific pin map."
+    },
+    "irq_roles": {
+     "status": "missing",
+     "hand": {
+      "0": "host"
+     },
+     "extracted": null,
+     "reason": "The reader does not infer host or peer IRQ ownership from interrupt handlers."
+    },
+    "in_right": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "Firmware/LogicAnalyzer/LogicAnalyzer.pio",
+     "line": 1184
+    },
+    "autopush": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "Firmware/LogicAnalyzer/LogicAnalyzer.pio",
+     "line": 1184
+    },
+    "push_threshold": {
+     "status": "match",
+     "hand": 32,
+     "extracted": 32,
+     "file": "Firmware/LogicAnalyzer/LogicAnalyzer.pio",
+     "line": 1184
+    }
+   },
+   "source_only": {
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "Firmware/LogicAnalyzer/LogicAnalyzer.pio",
+     "line": 1222
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "Firmware/LogicAnalyzer/LogicAnalyzer.pio",
+     "line": 1075,
+     "name": "startCaptureSimple",
+     "caller": "startCaptureSimple"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 13,
+   "program": "POSITIVE_CAPTURE_MEASUREBURSTS",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [
+    "INPUT_PIN_BASE",
+    "clk_sys_hz",
+    "freq",
+    "pinMap[triggerPin]"
+   ],
+   "conditions": [],
+   "fields": {
+    "in_base": {
+     "status": "missing",
+     "hand": 2,
+     "extracted": null,
+     "file": "Firmware/LogicAnalyzer/LogicAnalyzer.pio",
+     "line": 1178,
+     "reason": "LogicAnalyzer.pio:297-305,1125,1178,1187 needs the build's input base and board-specific pin map."
+    },
+    "jmp_pin": {
+     "status": "missing",
+     "hand": 2,
+     "extracted": null,
+     "file": "Firmware/LogicAnalyzer/LogicAnalyzer.pio",
+     "line": 1187,
+     "reason": "LogicAnalyzer.pio:297-305,1125,1178,1187 needs the build's input base and board-specific pin map."
+    },
+    "irq_roles": {
+     "status": "missing",
+     "hand": {
+      "0": "host",
+      "1": "host"
+     },
+     "extracted": null,
+     "reason": "The reader does not infer host or peer IRQ ownership from interrupt handlers."
+    },
+    "in_right": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "Firmware/LogicAnalyzer/LogicAnalyzer.pio",
+     "line": 1184
+    },
+    "autopush": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "Firmware/LogicAnalyzer/LogicAnalyzer.pio",
+     "line": 1184
+    },
+    "push_threshold": {
+     "status": "match",
+     "hand": 32,
+     "extracted": 32,
+     "file": "Firmware/LogicAnalyzer/LogicAnalyzer.pio",
+     "line": 1184
+    }
+   },
+   "source_only": {
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "Firmware/LogicAnalyzer/LogicAnalyzer.pio",
+     "line": 1222
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "Firmware/LogicAnalyzer/LogicAnalyzer.pio",
+     "line": 1075,
+     "name": "startCaptureSimple",
+     "caller": "startCaptureSimple"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 14,
+   "program": "BLAST_CAPTURE",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [
+    "INPUT_PIN_BASE",
+    "clk_sys_hz",
+    "freq",
+    "pinMap[triggerPin]"
+   ],
+   "conditions": [],
+   "fields": {
+    "in_base": {
+     "status": "missing",
+     "hand": 2,
+     "extracted": null,
+     "file": "Firmware/LogicAnalyzer_V2/LogicAnalyzer_Capture.c",
+     "line": 1001,
+     "reason": "LogicAnalyzer_Capture.c:995-1001 uses a build-specific input base and mapped trigger pin."
+    },
+    "jmp_pin": {
+     "status": "missing",
+     "hand": 2,
+     "extracted": null,
+     "file": "Firmware/LogicAnalyzer_V2/LogicAnalyzer_Capture.c",
+     "line": 1010,
+     "reason": "LogicAnalyzer_Capture.c:995-1001 uses a build-specific input base and mapped trigger pin."
+    },
+    "in_right": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "Firmware/LogicAnalyzer_V2/LogicAnalyzer_Capture.c",
+     "line": 1007
+    },
+    "autopush": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "Firmware/LogicAnalyzer_V2/LogicAnalyzer_Capture.c",
+     "line": 1007
+    },
+    "push_threshold": {
+     "status": "match",
+     "hand": 32,
+     "extracted": 32,
+     "file": "Firmware/LogicAnalyzer_V2/LogicAnalyzer_Capture.c",
+     "line": 1007
+    }
+   },
+   "source_only": {
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "Firmware/LogicAnalyzer_V2/LogicAnalyzer_Capture.c",
+     "line": 1016
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "Firmware/LogicAnalyzer_V2/LogicAnalyzer_Capture.c",
+     "line": 915,
+     "name": "StartCaptureBlast",
+     "caller": "StartCaptureBlast"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 15,
+   "program": "pdm_microphone_data",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [
+    "clk_div"
+   ],
+   "conditions": [],
+   "fields": {
+    "side_base": {
+     "status": "match",
+     "hand": 3,
+     "extracted": 3,
+     "file": "src/pdm_microphone.pio",
+     "line": 25
+    },
+    "in_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "src/pdm_microphone.pio",
+     "line": 26
+    },
+    "initial_dirs": {
+     "status": "match",
+     "hand": 8,
+     "extracted": 8,
+     "file": "src/pdm_microphone.pio",
+     "line": 21
+    },
+    "fifo_join": {
+     "status": "match",
+     "hand": "rx",
+     "extracted": "rx",
+     "file": "src/pdm_microphone.pio",
+     "line": 32
+    },
+    "in_right": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "src/pdm_microphone.pio",
+     "line": 31
+    },
+    "autopush": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "src/pdm_microphone.pio",
+     "line": 31
+    },
+    "push_threshold": {
+     "status": "match",
+     "hand": 8,
+     "extracted": 8,
+     "file": "src/pdm_microphone.pio",
+     "line": 31
+    }
+   },
+   "source_only": {
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "src/pdm_microphone.pio",
+     "line": 36
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "src/pdm_microphone.pio",
+     "line": 19,
+     "name": "pdm_microphone_data_init",
+     "caller": "pdm_microphone_data_init"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 16,
+   "program": "sdio_cmd_clk",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [
+    "clk_div"
+   ],
+   "conditions": [],
+   "fields": {
+    "out_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 789
+    },
+    "out_count": {
+     "status": "match",
+     "hand": 1,
+     "extracted": 1,
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 789
+    },
+    "set_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 791
+    },
+    "set_count": {
+     "status": "match",
+     "hand": 1,
+     "extracted": 1,
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 791
+    },
+    "in_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 790
+    },
+    "jmp_pin": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 792
+    },
+    "side_base": {
+     "status": "match",
+     "hand": 3,
+     "extracted": 3,
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 793
+    },
+    "initial_dirs": {
+     "status": "match",
+     "hand": 8,
+     "extracted": 8,
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 800
+    },
+    "sync_mask": {
+     "status": "different",
+     "hand": 12,
+     "extracted": 252,
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 825,
+     "reason": "rp2040_sdio.c:825 bypasses CMD, CLK and all four data pins on the same PIO. The hand mask covers only CMD and CLK."
+    },
+    "out_right": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 794
+    },
+    "autopull": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 794
+    },
+    "pull_threshold": {
+     "status": "match",
+     "hand": 32,
+     "extracted": 32,
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 794
+    },
+    "in_right": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 795
+    },
+    "autopush": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 795
+    },
+    "push_threshold": {
+     "status": "match",
+     "hand": 32,
+     "extracted": 32,
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 795
+    }
+   },
+   "source_only": {
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 799
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 752,
+     "name": "rp2040_sdio_init",
+     "caller": "rp2040_sdio_init"
+    }
+   ],
+   "host_exec": [
+    {
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 191,
+     "word": 0,
+     "translated": 4096
+    },
+    {
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 265,
+     "word": 0,
+     "translated": 4096
+    },
+    {
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 331,
+     "word": 0,
+     "translated": 4096
+    }
+   ],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 17,
+   "program": "sdio_data_rx",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [
+    "STATE.pio_cmd_clk_offset",
+    "clk_div"
+   ],
+   "conditions": [],
+   "fields": {
+    "in_base": {
+     "status": "match",
+     "hand": 4,
+     "extracted": 4,
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 806
+    },
+    "initial_y": {
+     "status": "missing",
+     "hand": 1039,
+     "extracted": null,
+     "reason": "rp2040_sdio.c:399-404 injects OUT with autopull and writes SHIFTCTRL directly. The reader cannot prove the startup transfer."
+    },
+    "sync_mask": {
+     "status": "match",
+     "hand": 252,
+     "extracted": 252,
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 825
+    },
+    "out_right": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 808
+    },
+    "autopull": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 808
+    },
+    "pull_threshold": {
+     "status": "match",
+     "hand": 32,
+     "extracted": 32,
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 808
+    },
+    "in_right": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 807
+    },
+    "autopush": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 807
+    },
+    "push_threshold": {
+     "status": "match",
+     "hand": 32,
+     "extracted": 32,
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 807
+    }
+   },
+   "source_only": {
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 395
+    },
+    "initial_dirs": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 396
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 349,
+     "name": "rp2040_sdio_rx_start",
+     "caller": "rp2040_sdio_rx_start"
+    }
+   ],
+   "host_exec": [
+    {
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 191,
+     "word": null
+    },
+    {
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 265,
+     "word": null
+    },
+    {
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 331,
+     "word": null
+    }
+   ],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 18,
+   "program": "sdio_data_tx",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [
+    "STATE.blocks_done",
+    "STATE.pio_cmd_clk_offset",
+    "STATE.total_blocks",
+    "clk_div"
+   ],
+   "conditions": [],
+   "fields": {
+    "out_base": {
+     "status": "missing",
+     "hand": 4,
+     "extracted": null,
+     "reason": "rp2040_sdio.c:499,539-546,582 has different caller paths, including an IRQ path. They do not prove a common stopped-SM state."
+    },
+    "out_count": {
+     "status": "missing",
+     "hand": 4,
+     "extracted": null,
+     "reason": "rp2040_sdio.c:499,539-546,582 has different caller paths, including an IRQ path. They do not prove a common stopped-SM state."
+    },
+    "set_base": {
+     "status": "missing",
+     "hand": 4,
+     "extracted": null,
+     "reason": "rp2040_sdio.c:499,539-546,582 has different caller paths, including an IRQ path. They do not prove a common stopped-SM state."
+    },
+    "set_count": {
+     "status": "missing",
+     "hand": 4,
+     "extracted": null,
+     "reason": "rp2040_sdio.c:499,539-546,582 has different caller paths, including an IRQ path. They do not prove a common stopped-SM state."
+    },
+    "in_base": {
+     "status": "missing",
+     "hand": 4,
+     "extracted": null,
+     "reason": "rp2040_sdio.c:499,539-546,582 has different caller paths, including an IRQ path. They do not prove a common stopped-SM state."
+    },
+    "initial_x": {
+     "status": "missing",
+     "hand": 1048,
+     "extracted": null,
+     "reason": "rp2040_sdio.c:499,539-546,582 has different caller paths, including an IRQ path. They do not prove a common stopped-SM state."
+    },
+    "initial_y": {
+     "status": "missing",
+     "hand": 31,
+     "extracted": null,
+     "reason": "rp2040_sdio.c:499,539-546,582 has different caller paths, including an IRQ path. They do not prove a common stopped-SM state."
+    },
+    "initial_pins": {
+     "status": "missing",
+     "hand": 240,
+     "extracted": null,
+     "reason": "rp2040_sdio.c:499,539-546,582 has different caller paths, including an IRQ path. They do not prove a common stopped-SM state."
+    },
+    "initial_dirs": {
+     "status": "missing",
+     "hand": 240,
+     "extracted": null,
+     "reason": "rp2040_sdio.c:499,539-546,582 has different caller paths, including an IRQ path. They do not prove a common stopped-SM state."
+    },
+    "sync_mask": {
+     "status": "match",
+     "hand": 252,
+     "extracted": 252,
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 825
+    },
+    "out_right": {
+     "status": "missing",
+     "hand": false,
+     "extracted": null,
+     "reason": "rp2040_sdio.c:499,539-546,582 has different caller paths, including an IRQ path. They do not prove a common stopped-SM state."
+    },
+    "autopull": {
+     "status": "missing",
+     "hand": true,
+     "extracted": null,
+     "reason": "rp2040_sdio.c:499,539-546,582 has different caller paths, including an IRQ path. They do not prove a common stopped-SM state."
+    },
+    "pull_threshold": {
+     "status": "missing",
+     "hand": 32,
+     "extracted": null,
+     "reason": "rp2040_sdio.c:499,539-546,582 has different caller paths, including an IRQ path. They do not prove a common stopped-SM state."
+    },
+    "in_right": {
+     "status": "missing",
+     "hand": false,
+     "extracted": null,
+     "reason": "rp2040_sdio.c:499,539-546,582 has different caller paths, including an IRQ path. They do not prove a common stopped-SM state."
+    },
+    "autopush": {
+     "status": "missing",
+     "hand": false,
+     "extracted": null,
+     "reason": "rp2040_sdio.c:499,539-546,582 has different caller paths, including an IRQ path. They do not prove a common stopped-SM state."
+    }
+   },
+   "source_only": {},
+   "candidate_inits": [
+    {
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 496,
+     "name": "sdio_start_next_block_tx",
+     "caller": "rp2040_sdio_tx_start"
+    },
+    {
+     "file": "src/sd_driver/SDIO/rp2040_sdio.c",
+     "line": 496,
+     "name": "sdio_start_next_block_tx",
+     "caller": "sdio_irq_handler"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 19,
+   "program": "djtag_tdo",
+   "host": "needs_edits",
+   "assign_pins": "converted",
+   "params": "converted",
+   "assumptions": {
+    "assign_pins": [
+     {
+      "message": "Assigned pin_tck to GPIO 0",
+      "parameter": "pin_tck",
+      "gpio": 0
+     },
+     {
+      "message": "Assigned pin_tdi to GPIO 1",
+      "parameter": "pin_tdi",
+      "gpio": 1
+     },
+     {
+      "message": "Assigned pin_tdo to GPIO 2",
+      "parameter": "pin_tdo",
+      "gpio": 2
+     }
+    ],
+    "params": []
+   },
+   "missing_params": [],
+   "conditions": [
+    "input_timing",
+    "tx_service"
+   ],
+   "fields": {
+    "out_base": {
+     "status": "match",
+     "hand": 3,
+     "extracted": 3,
+     "file": "jtag.pio",
+     "line": 56
+    },
+    "out_count": {
+     "status": "match",
+     "hand": 1,
+     "extracted": 1,
+     "file": "jtag.pio",
+     "line": 56
+    },
+    "side_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "jtag.pio",
+     "line": 59
+    },
+    "in_base": {
+     "status": "match",
+     "hand": 4,
+     "extracted": 4,
+     "file": "jtag.pio",
+     "line": 57
+    },
+    "initial_dirs": {
+     "status": "match",
+     "hand": 12,
+     "extracted": 12,
+     "file": "jtag.pio",
+     "line": 67
+    },
+    "sync_mask": {
+     "status": "match",
+     "hand": 16,
+     "extracted": 16,
+     "file": "jtag.pio",
+     "line": 73
+    },
+    "out_right": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "jtag.pio",
+     "line": 61
+    },
+    "autopull": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "jtag.pio",
+     "line": 61
+    },
+    "pull_threshold": {
+     "status": "match",
+     "hand": 8,
+     "extracted": 8,
+     "file": "jtag.pio",
+     "line": 61
+    },
+    "in_right": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "jtag.pio",
+     "line": 62
+    },
+    "autopush": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "jtag.pio",
+     "line": 62
+    },
+    "push_threshold": {
+     "status": "match",
+     "hand": 8,
+     "extracted": 8,
+     "file": "jtag.pio",
+     "line": 62
+    }
+   },
+   "source_only": {
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "jtag.pio",
+     "line": 75
+    },
+    "initial_pins": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "jtag.pio",
+     "line": 66
+    },
+    "clkdiv": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 4.0,
+     "reason": "The driver sets the divider. The hand table does not compare dividers directly.",
+     "file": "jtag.pio",
+     "line": 63
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "jtag.pio",
+     "line": 52,
+     "name": "pio_jtag_init",
+     "caller": "pio_jtag_init"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 20,
+   "program": "DmxInput",
+   "host": "needs_edits",
+   "assign_pins": "unchanged",
+   "params": "unchanged",
+   "assumptions": {
+    "assign_pins": [
+     {
+      "file": "src/DmxInput.cpp",
+      "line": 37,
+      "message": "!inverted is true to select DmxInput"
+     },
+     {
+      "file": "src/DmxInput.cpp",
+      "line": 38,
+      "message": "Setup continues past error return for !pio_can_add_program(pio, &DmxInput_program)"
+     },
+     {
+      "file": "src/DmxInput.cpp",
+      "line": 59,
+      "message": "Setup continues past error return for sm == -1"
+     },
+     {
+      "file": "src/DmxInput.cpp",
+      "line": 71,
+      "message": "!inverted is true to select DmxInput"
+     },
+     {
+      "file": "src/DmxInput.cpp",
+      "line": 106,
+      "message": "Setup continues past error return for active_inputs[_dma_chan] != nullptr"
+     },
+     {
+      "message": "Assigned pin to GPIO 0",
+      "parameter": "pin",
+      "gpio": 0
+     }
+    ],
+    "params": [
+     {
+      "file": "src/DmxInput.cpp",
+      "line": 37,
+      "message": "!inverted is true to select DmxInput"
+     },
+     {
+      "file": "src/DmxInput.cpp",
+      "line": 38,
+      "message": "Setup continues past error return for !pio_can_add_program(pio, &DmxInput_program)"
+     },
+     {
+      "file": "src/DmxInput.cpp",
+      "line": 59,
+      "message": "Setup continues past error return for sm == -1"
+     },
+     {
+      "file": "src/DmxInput.cpp",
+      "line": 71,
+      "message": "!inverted is true to select DmxInput"
+     },
+     {
+      "file": "src/DmxInput.cpp",
+      "line": 106,
+      "message": "Setup continues past error return for active_inputs[_dma_chan] != nullptr"
+     }
+    ]
+   },
+   "missing_params": [
+    "clk_sys_hz"
+   ],
+   "conditions": [
+    "host_exec",
+    "rx_service"
+   ],
+   "fields": {
+    "in_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "src/DmxInput.cpp",
+     "line": 76
+    },
+    "jmp_pin": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "src/DmxInput.cpp",
+     "line": 77
+    },
+    "fifo_join": {
+     "status": "match",
+     "hand": "rx",
+     "extracted": "rx",
+     "file": "src/DmxInput.cpp",
+     "line": 83
+    },
+    "sm_hz": {
+     "status": "missing",
+     "hand": 1000000,
+     "extracted": null,
+     "reason": "No source clock supplied. A divider or a protocol target alone does not establish the actual rate."
+    },
+    "in_right": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "src/DmxInput.cpp",
+     "line": 81
+    },
+    "autopush": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "src/DmxInput.cpp",
+     "line": 81
+    },
+    "push_threshold": {
+     "status": "match",
+     "hand": 8,
+     "extracted": 8,
+     "file": "src/DmxInput.cpp",
+     "line": 81
+    }
+   },
+   "source_only": {
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "src/DmxInput.cpp",
+     "line": 90
+    },
+    "initial_dirs": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "src/DmxInput.cpp",
+     "line": 65
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "src/DmxInput.cpp",
+     "line": 30,
+     "name": "begin",
+     "caller": "begin"
+    }
+   ],
+   "host_exec": [
+    {
+     "file": "src/DmxInput.cpp",
+     "line": 131,
+     "word": 0,
+     "translated": 0
+    },
+    {
+     "file": "src/DmxInput.cpp",
+     "line": 186,
+     "word": 0,
+     "translated": 0
+    }
+   ],
+   "hand_verdict": "unchanged"
+  },
+  {
+   "id": 21,
+   "program": "DmxOutput",
+   "host": "needs_edits",
+   "assign_pins": "unchanged",
+   "params": "unchanged",
+   "assumptions": {
+    "assign_pins": [
+     {
+      "file": "src/DmxOutput.cpp",
+      "line": 26,
+      "message": "Setup continues past error return for !pio_can_add_program(pio, &DmxOutput_program)"
+     },
+     {
+      "file": "src/DmxOutput.cpp",
+      "line": 38,
+      "message": "Setup continues past error return for sm == -1"
+     },
+     {
+      "message": "Assigned pin to GPIO 0",
+      "parameter": "pin",
+      "gpio": 0
+     }
+    ],
+    "params": [
+     {
+      "file": "src/DmxOutput.cpp",
+      "line": 26,
+      "message": "Setup continues past error return for !pio_can_add_program(pio, &DmxOutput_program)"
+     },
+     {
+      "file": "src/DmxOutput.cpp",
+      "line": 38,
+      "message": "Setup continues past error return for sm == -1"
+     }
+    ]
+   },
+   "missing_params": [
+    "clk_sys_hz"
+   ],
+   "conditions": [
+    "host_exec"
+   ],
+   "fields": {
+    "out_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "src/DmxOutput.cpp",
+     "line": 52
+    },
+    "out_count": {
+     "status": "match",
+     "hand": 1,
+     "extracted": 1,
+     "file": "src/DmxOutput.cpp",
+     "line": 52
+    },
+    "side_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "src/DmxOutput.cpp",
+     "line": 53
+    },
+    "initial_pins": {
+     "status": "match",
+     "hand": 4,
+     "extracted": 4,
+     "file": "src/DmxOutput.cpp",
+     "line": 44
+    },
+    "initial_dirs": {
+     "status": "match",
+     "hand": 4,
+     "extracted": 4,
+     "file": "src/DmxOutput.cpp",
+     "line": 45
+    },
+    "sm_hz": {
+     "status": "missing",
+     "hand": 1000000,
+     "extracted": null,
+     "reason": "No source clock supplied. A divider or a protocol target alone does not establish the actual rate."
+    }
+   },
+   "source_only": {
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "src/DmxOutput.cpp",
+     "line": 60
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "src/DmxOutput.cpp",
+     "line": 19,
+     "name": "begin",
+     "caller": "begin"
+    }
+   ],
+   "host_exec": [
+    {
+     "file": "src/DmxOutput.cpp",
+     "line": 106,
+     "word": 0,
+     "translated": 0
+    }
+   ],
+   "hand_verdict": "unchanged"
+  },
+  {
+   "id": 22,
+   "program": "video_24mhz_composable_default",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [],
+   "conditions": [],
+   "fields": {
+    "out_base": {
+     "status": "missing",
+     "hand": 0,
+     "extracted": null,
+     "reason": "scanvideo.c:1429-1461,1722-1734 loads a modified image and selects setup indirectly. The common helper alone does not identify the SM."
+    },
+    "out_count": {
+     "status": "missing",
+     "hand": 16,
+     "extracted": null,
+     "reason": "scanvideo.c:1429-1461,1722-1734 loads a modified image and selects setup indirectly. The common helper alone does not identify the SM."
+    },
+    "initial_dirs": {
+     "status": "missing",
+     "hand": 65535,
+     "extracted": null,
+     "reason": "scanvideo.c:1429-1461,1722-1734 loads a modified image and selects setup indirectly. The common helper alone does not identify the SM."
+    },
+    "fifo_join": {
+     "status": "missing",
+     "hand": "tx",
+     "extracted": null,
+     "reason": "scanvideo.c:1429-1461,1722-1734 loads a modified image and selects setup indirectly. The common helper alone does not identify the SM."
+    },
+    "out_right": {
+     "status": "missing",
+     "hand": true,
+     "extracted": null,
+     "reason": "scanvideo.c:1429-1461,1722-1734 loads a modified image and selects setup indirectly. The common helper alone does not identify the SM."
+    },
+    "autopull": {
+     "status": "missing",
+     "hand": true,
+     "extracted": null,
+     "reason": "scanvideo.c:1429-1461,1722-1734 loads a modified image and selects setup indirectly. The common helper alone does not identify the SM."
+    },
+    "pull_threshold": {
+     "status": "missing",
+     "hand": 32,
+     "extracted": null,
+     "reason": "scanvideo.c:1429-1461,1722-1734 loads a modified image and selects setup indirectly. The common helper alone does not identify the SM."
+    }
+   },
+   "source_only": {},
+   "candidate_inits": [],
+   "host_exec": [],
+   "hand_verdict": "cannot_run"
+  },
+  {
+   "id": 23,
+   "program": "video_24mhz_composable_raw1p_2cycle",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [],
+   "conditions": [],
+   "fields": {
+    "out_base": {
+     "status": "missing",
+     "hand": 0,
+     "extracted": null,
+     "reason": "scanvideo.c:1429-1461,1722-1734 loads a modified image and selects setup indirectly. The common helper alone does not identify the SM."
+    },
+    "out_count": {
+     "status": "missing",
+     "hand": 16,
+     "extracted": null,
+     "reason": "scanvideo.c:1429-1461,1722-1734 loads a modified image and selects setup indirectly. The common helper alone does not identify the SM."
+    },
+    "initial_dirs": {
+     "status": "missing",
+     "hand": 65535,
+     "extracted": null,
+     "reason": "scanvideo.c:1429-1461,1722-1734 loads a modified image and selects setup indirectly. The common helper alone does not identify the SM."
+    },
+    "fifo_join": {
+     "status": "missing",
+     "hand": "tx",
+     "extracted": null,
+     "reason": "scanvideo.c:1429-1461,1722-1734 loads a modified image and selects setup indirectly. The common helper alone does not identify the SM."
+    },
+    "out_right": {
+     "status": "missing",
+     "hand": true,
+     "extracted": null,
+     "reason": "scanvideo.c:1429-1461,1722-1734 loads a modified image and selects setup indirectly. The common helper alone does not identify the SM."
+    },
+    "autopull": {
+     "status": "missing",
+     "hand": true,
+     "extracted": null,
+     "reason": "scanvideo.c:1429-1461,1722-1734 loads a modified image and selects setup indirectly. The common helper alone does not identify the SM."
+    },
+    "pull_threshold": {
+     "status": "missing",
+     "hand": 32,
+     "extracted": null,
+     "reason": "scanvideo.c:1429-1461,1722-1734 loads a modified image and selects setup indirectly. The common helper alone does not identify the SM."
+    }
+   },
+   "source_only": {},
+   "candidate_inits": [],
+   "host_exec": [],
+   "hand_verdict": "cannot_run"
+  },
+  {
+   "id": 24,
+   "program": "pwm_one_bit_dither",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [],
+   "conditions": [],
+   "fields": {
+    "out_base": {
+     "status": "missing",
+     "hand": 2,
+     "extracted": null,
+     "reason": "audio_pwm.c:47-51,177-241 constructs SDK names by token pasting under an unresolved SDK guard. No unconditional initializer was established."
+    },
+    "out_count": {
+     "status": "missing",
+     "hand": 1,
+     "extracted": null,
+     "reason": "audio_pwm.c:47-51,177-241 constructs SDK names by token pasting under an unresolved SDK guard. No unconditional initializer was established."
+    },
+    "side_base": {
+     "status": "missing",
+     "hand": 2,
+     "extracted": null,
+     "reason": "audio_pwm.c:47-51,177-241 constructs SDK names by token pasting under an unresolved SDK guard. No unconditional initializer was established."
+    },
+    "initial_dirs": {
+     "status": "missing",
+     "hand": 4,
+     "extracted": null,
+     "reason": "audio_pwm.c:47-51,177-241 constructs SDK names by token pasting under an unresolved SDK guard. No unconditional initializer was established."
+    },
+    "entry": {
+     "status": "missing",
+     "hand": 7,
+     "extracted": null,
+     "reason": "audio_pwm.c:47-51,177-241 constructs SDK names by token pasting under an unresolved SDK guard. No unconditional initializer was established."
+    },
+    "out_right": {
+     "status": "missing",
+     "hand": true,
+     "extracted": null,
+     "reason": "audio_pwm.c:47-51,177-241 constructs SDK names by token pasting under an unresolved SDK guard. No unconditional initializer was established."
+    },
+    "autopull": {
+     "status": "missing",
+     "hand": false,
+     "extracted": null,
+     "reason": "audio_pwm.c:47-51,177-241 constructs SDK names by token pasting under an unresolved SDK guard. No unconditional initializer was established."
+    },
+    "pull_threshold": {
+     "status": "missing",
+     "hand": 30,
+     "extracted": null,
+     "reason": "audio_pwm.c:47-51,177-241 constructs SDK names by token pasting under an unresolved SDK guard. No unconditional initializer was established."
+    }
+   },
+   "source_only": {},
+   "candidate_inits": [],
+   "host_exec": [],
+   "hand_verdict": "unchanged"
+  },
+  {
+   "id": 25,
+   "program": "video_htiming_states",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [],
+   "conditions": [],
+   "fields": {
+    "side_base": {
+     "status": "missing",
+     "hand": 2,
+     "extracted": null,
+     "reason": "scanvideo.c:1029-1059 uses the separate video_htiming configuration and build-dependent sideset, without a proven initializer for this program."
+    },
+    "initial_dirs": {
+     "status": "missing",
+     "hand": 4,
+     "extracted": null,
+     "reason": "scanvideo.c:1029-1059 uses the separate video_htiming configuration and build-dependent sideset, without a proven initializer for this program."
+    },
+    "irq_roles": {
+     "status": "missing",
+     "hand": {
+      "0": "host",
+      "1": "host",
+      "4": "cross_sm"
+     },
+     "extracted": null,
+     "reason": "The reader does not infer host or peer IRQ ownership from interrupt handlers."
+    }
+   },
+   "source_only": {},
+   "candidate_inits": [],
+   "host_exec": [],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 26,
+   "program": "sd_cmd_or_dat",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [
+    "PICO_SD_CMD_PIN"
+   ],
+   "conditions": [],
+   "fields": {
+    "out_base": {
+     "status": "missing",
+     "hand": 2,
+     "extracted": null,
+     "file": "src/rp2_common/pico_sd_card/sd_card.c",
+     "line": 568,
+     "reason": "sd_card.c:568-582 uses a board macro for the command pin and configures another SM with the same program."
+    },
+    "out_count": {
+     "status": "match",
+     "hand": 1,
+     "extracted": 1,
+     "file": "src/rp2_common/pico_sd_card/sd_card.c",
+     "line": 568
+    },
+    "set_base": {
+     "status": "missing",
+     "hand": 2,
+     "extracted": null,
+     "file": "src/rp2_common/pico_sd_card/sd_card.c",
+     "line": 569,
+     "reason": "sd_card.c:568-582 uses a board macro for the command pin and configures another SM with the same program."
+    },
+    "set_count": {
+     "status": "match",
+     "hand": 1,
+     "extracted": 1,
+     "file": "src/rp2_common/pico_sd_card/sd_card.c",
+     "line": 569
+    },
+    "in_base": {
+     "status": "missing",
+     "hand": 2,
+     "extracted": null,
+     "file": "src/rp2_common/pico_sd_card/sd_card.c",
+     "line": 570,
+     "reason": "sd_card.c:568-582 uses a board macro for the command pin and configures another SM with the same program."
+    },
+    "out_right": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "src/rp2_common/pico_sd_card/sd_card.c",
+     "line": 572
+    },
+    "autopull": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "src/rp2_common/pico_sd_card/sd_card.c",
+     "line": 572
+    },
+    "pull_threshold": {
+     "status": "match",
+     "hand": 32,
+     "extracted": 32,
+     "file": "src/rp2_common/pico_sd_card/sd_card.c",
+     "line": 572
+    },
+    "in_right": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "src/rp2_common/pico_sd_card/sd_card.c",
+     "line": 571
+    },
+    "autopush": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "src/rp2_common/pico_sd_card/sd_card.c",
+     "line": 571
+    },
+    "push_threshold": {
+     "status": "match",
+     "hand": 32,
+     "extracted": 32,
+     "file": "src/rp2_common/pico_sd_card/sd_card.c",
+     "line": 571
+    }
+   },
+   "source_only": {
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "src/rp2_common/pico_sd_card/sd_card.c",
+     "line": 573
+    },
+    "sm": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 1,
+     "reason": "The hand profile did not specify a state machine number.",
+     "file": "src/rp2_common/pico_sd_card/sd_card.c",
+     "line": 573
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "src/rp2_common/pico_sd_card/sd_card.c",
+     "line": 527,
+     "name": "sd_init",
+     "caller": "sd_init_1pin"
+    },
+    {
+     "file": "src/rp2_common/pico_sd_card/sd_card.c",
+     "line": 527,
+     "name": "sd_init",
+     "caller": "sd_init_4pins"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 27,
+   "program": "usb_edge_detector",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [
+    "clk_sys_hz",
+    "pp->offset_tx",
+    "pp->rx_reset_instr",
+    "pp->rx_reset_instr2",
+    "pp->tx_start_instr"
+   ],
+   "conditions": [],
+   "fields": {
+    "in_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "src/usb_rx.pio",
+     "line": 210
+    },
+    "jmp_pin": {
+     "status": "different",
+     "hand": 2,
+     "extracted": 3,
+     "file": "src/usb_rx.pio",
+     "line": 211,
+     "reason": "usb_rx.pio:201,210-213 selects the edge detector in the EOP helper, uses DM for JMP, leaves FIFOs separate and disables autopush. The hand entries for 27 and 28 are transposed."
+    },
+    "fifo_join": {
+     "status": "different",
+     "hand": "rx",
+     "extracted": "none",
+     "file": "src/usb_rx.pio",
+     "line": 201,
+     "reason": "usb_rx.pio:201,210-213 selects the edge detector in the EOP helper, uses DM for JMP, leaves FIFOs separate and disables autopush. The hand entries for 27 and 28 are transposed."
+    },
+    "sm_hz": {
+     "status": "missing",
+     "hand": 96000000,
+     "extracted": null,
+     "reason": "No source clock supplied. A divider or a protocol target alone does not establish the actual rate."
+    },
+    "in_right": {
+     "status": "different",
+     "hand": true,
+     "extracted": false,
+     "file": "src/usb_rx.pio",
+     "line": 213,
+     "reason": "usb_rx.pio:201,210-213 selects the edge detector in the EOP helper, uses DM for JMP, leaves FIFOs separate and disables autopush. The hand entries for 27 and 28 are transposed."
+    },
+    "autopush": {
+     "status": "different",
+     "hand": true,
+     "extracted": false,
+     "file": "src/usb_rx.pio",
+     "line": 213,
+     "reason": "usb_rx.pio:201,210-213 selects the edge detector in the EOP helper, uses DM for JMP, leaves FIFOs separate and disables autopush. The hand entries for 27 and 28 are transposed."
+    },
+    "push_threshold": {
+     "status": "match",
+     "hand": 8,
+     "extracted": 8,
+     "file": "src/usb_rx.pio",
+     "line": 213
+    }
+   },
+   "source_only": {
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "src/usb_rx.pio",
+     "line": 224
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "src/usb_rx.pio",
+     "line": 196,
+     "name": "eop_detect_fs_program_init",
+     "caller": "initialize_host_programs"
+    }
+   ],
+   "host_exec": [
+    {
+     "file": "src/pio_usb.c",
+     "line": 58,
+     "word": null
+    },
+    {
+     "file": "src/pio_usb.c",
+     "line": 106,
+     "word": null
+    },
+    {
+     "file": "src/pio_usb.c",
+     "line": 204,
+     "word": null
+    },
+    {
+     "file": "src/pio_usb.c",
+     "line": 219,
+     "word": null
+    },
+    {
+     "file": "src/pio_usb.c",
+     "line": 268,
+     "word": null
+    },
+    {
+     "file": "src/pio_usb.c",
+     "line": 269,
+     "word": null
+    }
+   ],
+   "hand_verdict": "cannot_run"
+  },
+  {
+   "id": 28,
+   "program": "usb_nrzi_decoder",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [
+    "pp->offset_tx",
+    "pp->rx_reset_instr",
+    "pp->rx_reset_instr2",
+    "pp->tx_start_instr"
+   ],
+   "conditions": [],
+   "fields": {
+    "in_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "src/usb_rx.pio",
+     "line": 184
+    },
+    "jmp_pin": {
+     "status": "different",
+     "hand": 3,
+     "extracted": 2,
+     "file": "src/usb_rx.pio",
+     "line": 185,
+     "reason": "usb_rx.pio:174,184-189 selects the NRZI decoder in the RX helper, uses DP for JMP and enables right shifts and autopush. The hand entries for 27 and 28 are transposed."
+    },
+    "sm_hz": {
+     "status": "missing",
+     "hand": 96000000,
+     "extracted": null,
+     "reason": "No source clock supplied. A divider or a protocol target alone does not establish the actual rate."
+    },
+    "in_right": {
+     "status": "different",
+     "hand": false,
+     "extracted": true,
+     "file": "src/usb_rx.pio",
+     "line": 188,
+     "reason": "usb_rx.pio:174,184-189 selects the NRZI decoder in the RX helper, uses DP for JMP and enables right shifts and autopush. The hand entries for 27 and 28 are transposed."
+    },
+    "autopush": {
+     "status": "different",
+     "hand": false,
+     "extracted": true,
+     "file": "src/usb_rx.pio",
+     "line": 188,
+     "reason": "usb_rx.pio:174,184-189 selects the NRZI decoder in the RX helper, uses DP for JMP and enables right shifts and autopush. The hand entries for 27 and 28 are transposed."
+    },
+    "push_threshold": {
+     "status": "match",
+     "hand": 8,
+     "extracted": 8,
+     "file": "src/usb_rx.pio",
+     "line": 188
+    }
+   },
+   "source_only": {
+    "fifo_join": {
+     "status": "missing",
+     "hand": null,
+     "extracted": "rx",
+     "reason": "The RX helper joins the receive queue and injects MOV NOT into OSR. The hand profile used the edge detector's setup.",
+     "file": "src/usb_rx.pio",
+     "line": 189
+    },
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "src/usb_rx.pio",
+     "line": 191
+    },
+    "initial_dirs": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "src/usb_rx.pio",
+     "line": 162
+    },
+    "initial_osr": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 4294967295,
+     "reason": "The RX helper joins the receive queue and injects MOV NOT into OSR. The hand profile used the edge detector's setup.",
+     "file": "src/usb_rx.pio",
+     "line": 192
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "src/usb_rx.pio",
+     "line": 160,
+     "name": "usb_rx_fs_program_init",
+     "caller": "initialize_host_programs"
+    }
+   ],
+   "host_exec": [
+    {
+     "file": "src/pio_usb.c",
+     "line": 58,
+     "word": null
+    },
+    {
+     "file": "src/pio_usb.c",
+     "line": 106,
+     "word": null
+    },
+    {
+     "file": "src/pio_usb.c",
+     "line": 204,
+     "word": null
+    },
+    {
+     "file": "src/pio_usb.c",
+     "line": 219,
+     "word": null
+    },
+    {
+     "file": "src/pio_usb.c",
+     "line": 268,
+     "word": null
+    },
+    {
+     "file": "src/pio_usb.c",
+     "line": 269,
+     "word": null
+    }
+   ],
+   "hand_verdict": "cannot_run"
+  },
+  {
+   "id": 29,
+   "program": "usb_tx_dpdm",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [
+    "clk_sys_hz",
+    "pp->offset_tx",
+    "pp->rx_reset_instr",
+    "pp->rx_reset_instr2",
+    "pp->tx_start_instr"
+   ],
+   "conditions": [],
+   "fields": {
+    "out_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "src/usb_tx.pio",
+     "line": 98
+    },
+    "out_count": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "src/usb_tx.pio",
+     "line": 98
+    },
+    "set_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "src/usb_tx.pio",
+     "line": 99
+    },
+    "set_count": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "src/usb_tx.pio",
+     "line": 99
+    },
+    "side_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "src/usb_tx.pio",
+     "line": 100
+    },
+    "entry": {
+     "status": "match",
+     "hand": 1,
+     "extracted": 1,
+     "file": "src/usb_tx.pio",
+     "line": 129
+    },
+    "sm_hz": {
+     "status": "missing",
+     "hand": 48000000,
+     "extracted": null,
+     "reason": "No source clock supplied. A divider or a protocol target alone does not establish the actual rate."
+    },
+    "initial_pins": {
+     "status": "match",
+     "hand": 4,
+     "extracted": 4,
+     "file": "src/usb_tx.pio",
+     "line": 110
+    },
+    "initial_dirs": {
+     "status": "missing",
+     "hand": 12,
+     "extracted": null,
+     "reason": "usb_tx.pio:110-131 sets the latch and pin windows. It does not establish the hand profile's output direction mask."
+    },
+    "fifo_join": {
+     "status": "match",
+     "hand": "tx",
+     "extracted": "tx",
+     "file": "src/usb_tx.pio",
+     "line": 122
+    },
+    "irq_roles": {
+     "status": "missing",
+     "hand": {
+      "0": "host"
+     },
+     "extracted": null,
+     "reason": "The reader does not infer host or peer IRQ ownership from interrupt handlers."
+    },
+    "out_right": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "src/usb_tx.pio",
+     "line": 120
+    },
+    "autopull": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "src/usb_tx.pio",
+     "line": 120
+    },
+    "pull_threshold": {
+     "status": "match",
+     "hand": 8,
+     "extracted": 8,
+     "file": "src/usb_tx.pio",
+     "line": 120
+    }
+   },
+   "source_only": {},
+   "candidate_inits": [
+    {
+     "file": "src/usb_tx.pio",
+     "line": 108,
+     "name": "usb_tx_fs_program_init",
+     "caller": "initialize_host_programs"
+    }
+   ],
+   "host_exec": [
+    {
+     "file": "src/pio_usb.c",
+     "line": 58,
+     "word": null
+    },
+    {
+     "file": "src/pio_usb.c",
+     "line": 106,
+     "word": null
+    },
+    {
+     "file": "src/pio_usb.c",
+     "line": 204,
+     "word": null
+    },
+    {
+     "file": "src/pio_usb.c",
+     "line": 219,
+     "word": null
+    },
+    {
+     "file": "src/pio_usb.c",
+     "line": 268,
+     "word": null
+    },
+    {
+     "file": "src/pio_usb.c",
+     "line": 269,
+     "word": null
+    }
+   ],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 30,
+   "program": "rmii_ethernet_phy_rx_data",
+   "host": "needs_edits",
+   "assign_pins": "unchanged",
+   "params": "unchanged",
+   "assumptions": {
+    "assign_pins": [
+     {
+      "message": "Assigned pin to GPIO 0",
+      "parameter": "pin",
+      "gpio": 0
+     }
+    ],
+    "params": []
+   },
+   "missing_params": [],
+   "conditions": [
+    "rx_service"
+   ],
+   "fields": {
+    "in_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "src/rmii_ethernet_phy_rx.pio",
+     "line": 24
+    },
+    "fifo_join": {
+     "status": "match",
+     "hand": "rx",
+     "extracted": "rx",
+     "file": "src/rmii_ethernet_phy_rx.pio",
+     "line": 31
+    },
+    "sm_hz": {
+     "status": "missing",
+     "hand": 5000000,
+     "extracted": null,
+     "reason": "No source clock supplied. A divider or a protocol target alone does not establish the actual rate."
+    },
+    "in_right": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "src/rmii_ethernet_phy_rx.pio",
+     "line": 30
+    },
+    "autopush": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "src/rmii_ethernet_phy_rx.pio",
+     "line": 30
+    },
+    "push_threshold": {
+     "status": "match",
+     "hand": 8,
+     "extracted": 8,
+     "file": "src/rmii_ethernet_phy_rx.pio",
+     "line": 30
+    }
+   },
+   "source_only": {
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "src/rmii_ethernet_phy_rx.pio",
+     "line": 35
+    },
+    "initial_dirs": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "src/rmii_ethernet_phy_rx.pio",
+     "line": 21
+    },
+    "clkdiv": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 10.0,
+     "reason": "The driver sets the divider. The hand table does not compare dividers directly.",
+     "file": "src/rmii_ethernet_phy_rx.pio",
+     "line": 33
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "src/rmii_ethernet_phy_rx.pio",
+     "line": 20,
+     "name": "rmii_ethernet_phy_rx_init",
+     "caller": "rmii_ethernet_phy_rx_init"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "unchanged"
+  },
+  {
+   "id": 31,
+   "program": "rmii_ethernet_phy_tx_data",
+   "host": "needs_edits",
+   "assign_pins": "unchanged",
+   "params": "unchanged",
+   "assumptions": {
+    "assign_pins": [
+     {
+      "message": "Assigned pin to GPIO 0",
+      "parameter": "pin",
+      "gpio": 0
+     }
+    ],
+    "params": []
+   },
+   "missing_params": [],
+   "conditions": [
+    "tx_service"
+   ],
+   "fields": {
+    "out_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "src/rmii_ethernet_phy_tx.pio",
+     "line": 22
+    },
+    "out_count": {
+     "status": "match",
+     "hand": 3,
+     "extracted": 3,
+     "file": "src/rmii_ethernet_phy_tx.pio",
+     "line": 22
+    },
+    "initial_dirs": {
+     "status": "match",
+     "hand": 28,
+     "extracted": 28,
+     "file": "src/rmii_ethernet_phy_tx.pio",
+     "line": 19
+    },
+    "fifo_join": {
+     "status": "match",
+     "hand": "tx",
+     "extracted": "tx",
+     "file": "src/rmii_ethernet_phy_tx.pio",
+     "line": 24
+    },
+    "sm_hz": {
+     "status": "missing",
+     "hand": 5000000,
+     "extracted": null,
+     "reason": "No source clock supplied. A divider or a protocol target alone does not establish the actual rate."
+    },
+    "out_right": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "src/rmii_ethernet_phy_tx.pio",
+     "line": 25
+    },
+    "autopull": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "src/rmii_ethernet_phy_tx.pio",
+     "line": 25
+    },
+    "pull_threshold": {
+     "status": "match",
+     "hand": 3,
+     "extracted": 3,
+     "file": "src/rmii_ethernet_phy_tx.pio",
+     "line": 25
+    }
+   },
+   "source_only": {
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "src/rmii_ethernet_phy_tx.pio",
+     "line": 29
+    },
+    "clkdiv": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 10.0,
+     "reason": "The driver sets the divider. The hand table does not compare dividers directly.",
+     "file": "src/rmii_ethernet_phy_tx.pio",
+     "line": 27
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "src/rmii_ethernet_phy_tx.pio",
+     "line": 14,
+     "name": "rmii_ethernet_phy_tx_init",
+     "caller": "rmii_ethernet_phy_tx_init"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "unchanged"
+  },
+  {
+   "id": 32,
+   "program": "dvi_serialiser",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [
+    "DVI_SERIAL_DEBUG",
+    "DVI_SYMBOLS_PER_WORD"
+   ],
+   "conditions": [],
+   "fields": {
+    "side_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "software/libdvi/dvi_serialiser.pio",
+     "line": 45
+    },
+    "initial_pins": {
+     "status": "different",
+     "hand": 8,
+     "extracted": 0,
+     "file": "software/libdvi/dvi_serialiser.pio",
+     "line": 50,
+     "reason": "dvi_serialiser.pio:2,33,45,50 has mandatory two-bit side-set. SDK pio.c:423 injects a JMP with side zero during init, clearing the earlier high bit."
+    },
+    "initial_dirs": {
+     "status": "match",
+     "hand": 12,
+     "extracted": 12,
+     "file": "software/libdvi/dvi_serialiser.pio",
+     "line": 34
+    },
+    "fifo_join": {
+     "status": "match",
+     "hand": "tx",
+     "extracted": "tx",
+     "file": "software/libdvi/dvi_serialiser.pio",
+     "line": 49
+    },
+    "sm_hz": {
+     "status": "missing",
+     "hand": 252000000,
+     "extracted": null,
+     "reason": "No source clock supplied. A divider or a protocol target alone does not establish the actual rate."
+    },
+    "out_right": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "software/libdvi/dvi_serialiser.pio",
+     "line": 48
+    },
+    "autopull": {
+     "status": "missing",
+     "hand": true,
+     "extracted": null,
+     "file": "software/libdvi/dvi_serialiser.pio",
+     "line": 48,
+     "reason": "dvi_serialiser.c:24-41 and dvi_serialiser.pio:39-49 depend on build-time debug and packing settings and per-lane overrides."
+    },
+    "pull_threshold": {
+     "status": "missing",
+     "hand": 20,
+     "extracted": null,
+     "file": "software/libdvi/dvi_serialiser.pio",
+     "line": 48,
+     "reason": "dvi_serialiser.c:24-41 and dvi_serialiser.pio:39-49 depend on build-time debug and packing settings and per-lane overrides."
+    }
+   },
+   "source_only": {
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "software/libdvi/dvi_serialiser.pio",
+     "line": 50
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "software/libdvi/dvi_serialiser.pio",
+     "line": 32,
+     "name": "dvi_serialiser_program_init",
+     "caller": "dvi_serialiser_init"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "cannot_run"
+  },
+  {
+   "id": 33,
+   "program": "tmds_encode_1bpp",
+   "host": "unchanged",
+   "assign_pins": "unchanged",
+   "params": "unchanged",
+   "assumptions": {
+    "host": [],
+    "assign_pins": [],
+    "params": []
+   },
+   "missing_params": [],
+   "conditions": [
+    "tx_service"
+   ],
+   "fields": {
+    "out_right": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "software/libdvi/tmds_encode_1bpp.pio",
+     "line": 41
+    },
+    "autopull": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "software/libdvi/tmds_encode_1bpp.pio",
+     "line": 41
+    },
+    "pull_threshold": {
+     "status": "match",
+     "hand": 32,
+     "extracted": 32,
+     "file": "software/libdvi/tmds_encode_1bpp.pio",
+     "line": 41
+    },
+    "in_right": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "software/libdvi/tmds_encode_1bpp.pio",
+     "line": 42
+    },
+    "autopush": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "software/libdvi/tmds_encode_1bpp.pio",
+     "line": 42
+    },
+    "push_threshold": {
+     "status": "match",
+     "hand": 24,
+     "extracted": 24,
+     "file": "software/libdvi/tmds_encode_1bpp.pio",
+     "line": 42
+    }
+   },
+   "source_only": {
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "software/libdvi/tmds_encode_1bpp.pio",
+     "line": 43
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "software/libdvi/tmds_encode_1bpp.pio",
+     "line": 38,
+     "name": "tmds_encode_1bpp_init",
+     "caller": "tmds_encode_1bpp_init"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "unchanged"
+  },
+  {
+   "id": 34,
+   "program": "blacklayer",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [],
+   "conditions": [],
+   "fields": {
+    "out_base": {
+     "status": "missing",
+     "hand": 0,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "out_count": {
+     "status": "missing",
+     "hand": 8,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "initial_dirs": {
+     "status": "missing",
+     "hand": 255,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "fifo_join": {
+     "status": "missing",
+     "hand": "tx",
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "irq_roles": {
+     "status": "missing",
+     "hand": {
+      "4": "cross_sm"
+     },
+     "extracted": null,
+     "reason": "The reader does not infer host or peer IRQ ownership from interrupt handlers."
+    },
+    "out_right": {
+     "status": "missing",
+     "hand": false,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "autopull": {
+     "status": "missing",
+     "hand": true,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "pull_threshold": {
+     "status": "missing",
+     "hand": 32,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    }
+   },
+   "source_only": {},
+   "candidate_inits": [
+    {
+     "file": "_picovga/vga.cpp",
+     "line": 904,
+     "name": "VgaInit",
+     "caller": "VgaInit"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 35,
+   "program": "keylayer",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [],
+   "conditions": [],
+   "fields": {
+    "out_base": {
+     "status": "missing",
+     "hand": 0,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "out_count": {
+     "status": "missing",
+     "hand": 8,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "initial_dirs": {
+     "status": "missing",
+     "hand": 255,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "fifo_join": {
+     "status": "missing",
+     "hand": "tx",
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "irq_roles": {
+     "status": "missing",
+     "hand": {
+      "4": "cross_sm"
+     },
+     "extracted": null,
+     "reason": "The reader does not infer host or peer IRQ ownership from interrupt handlers."
+    },
+    "out_right": {
+     "status": "missing",
+     "hand": false,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "autopull": {
+     "status": "missing",
+     "hand": true,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "pull_threshold": {
+     "status": "missing",
+     "hand": 32,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    }
+   },
+   "source_only": {},
+   "candidate_inits": [
+    {
+     "file": "_picovga/vga.cpp",
+     "line": 904,
+     "name": "VgaInit",
+     "caller": "VgaInit"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 36,
+   "program": "monolayer",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [],
+   "conditions": [],
+   "fields": {
+    "out_base": {
+     "status": "missing",
+     "hand": 0,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "out_count": {
+     "status": "missing",
+     "hand": 8,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "initial_dirs": {
+     "status": "missing",
+     "hand": 255,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "fifo_join": {
+     "status": "missing",
+     "hand": "tx",
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "irq_roles": {
+     "status": "missing",
+     "hand": {
+      "4": "cross_sm"
+     },
+     "extracted": null,
+     "reason": "The reader does not infer host or peer IRQ ownership from interrupt handlers."
+    },
+    "out_right": {
+     "status": "missing",
+     "hand": false,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "autopull": {
+     "status": "missing",
+     "hand": true,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "pull_threshold": {
+     "status": "missing",
+     "hand": 32,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    }
+   },
+   "source_only": {},
+   "candidate_inits": [
+    {
+     "file": "_picovga/vga.cpp",
+     "line": 904,
+     "name": "VgaInit",
+     "caller": "VgaInit"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 37,
+   "program": "rlelayer",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [],
+   "conditions": [],
+   "fields": {
+    "out_base": {
+     "status": "missing",
+     "hand": 0,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "out_count": {
+     "status": "missing",
+     "hand": 8,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "initial_dirs": {
+     "status": "missing",
+     "hand": 255,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "fifo_join": {
+     "status": "missing",
+     "hand": "tx",
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "irq_roles": {
+     "status": "missing",
+     "hand": {
+      "4": "cross_sm"
+     },
+     "extracted": null,
+     "reason": "The reader does not infer host or peer IRQ ownership from interrupt handlers."
+    },
+    "out_right": {
+     "status": "missing",
+     "hand": false,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "autopull": {
+     "status": "missing",
+     "hand": true,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "pull_threshold": {
+     "status": "missing",
+     "hand": 32,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    }
+   },
+   "source_only": {},
+   "candidate_inits": [
+    {
+     "file": "_picovga/vga.cpp",
+     "line": 904,
+     "name": "VgaInit",
+     "caller": "VgaInit"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 38,
+   "program": "vga",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [],
+   "conditions": [],
+   "fields": {
+    "out_base": {
+     "status": "missing",
+     "hand": 0,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "out_count": {
+     "status": "missing",
+     "hand": 8,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "side_base": {
+     "status": "missing",
+     "hand": 8,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "initial_dirs": {
+     "status": "missing",
+     "hand": 511,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "fifo_join": {
+     "status": "missing",
+     "hand": "tx",
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "irq_roles": {
+     "status": "missing",
+     "hand": {
+      "4": "cross_sm"
+     },
+     "extracted": null,
+     "reason": "The reader does not infer host or peer IRQ ownership from interrupt handlers."
+    },
+    "out_right": {
+     "status": "missing",
+     "hand": false,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "autopull": {
+     "status": "missing",
+     "hand": true,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "pull_threshold": {
+     "status": "missing",
+     "hand": 32,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    }
+   },
+   "source_only": {},
+   "candidate_inits": [
+    {
+     "file": "_picovga/vga.cpp",
+     "line": 904,
+     "name": "VgaInit",
+     "caller": "VgaInit"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 39,
+   "program": "whitelayer",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [],
+   "conditions": [],
+   "fields": {
+    "out_base": {
+     "status": "missing",
+     "hand": 0,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "out_count": {
+     "status": "missing",
+     "hand": 8,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "initial_dirs": {
+     "status": "missing",
+     "hand": 255,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "fifo_join": {
+     "status": "missing",
+     "hand": "tx",
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "irq_roles": {
+     "status": "missing",
+     "hand": {
+      "4": "cross_sm"
+     },
+     "extracted": null,
+     "reason": "The reader does not infer host or peer IRQ ownership from interrupt handlers."
+    },
+    "out_right": {
+     "status": "missing",
+     "hand": false,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "autopull": {
+     "status": "missing",
+     "hand": true,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    },
+    "pull_threshold": {
+     "status": "missing",
+     "hand": 32,
+     "extracted": null,
+     "reason": "vga.cpp:609-662 selects dynamic layers, SMs and wrap addresses at runtime using generic SDK configurations."
+    }
+   },
+   "source_only": {},
+   "candidate_inits": [
+    {
+     "file": "_picovga/vga.cpp",
+     "line": 904,
+     "name": "VgaInit",
+     "caller": "VgaInit"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 40,
+   "program": "encoder",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [
+    "freq_divider"
+   ],
+   "conditions": [],
+   "fields": {
+    "in_base": {
+     "status": "match",
+     "hand": 3,
+     "extracted": 3,
+     "file": "drivers/encoder/encoder.cpp",
+     "line": 182
+    },
+    "jmp_pin": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "drivers/encoder/encoder.cpp",
+     "line": 181
+    },
+    "initial_x": {
+     "status": "match",
+     "hand": 0,
+     "extracted": 0,
+     "file": "drivers/encoder/encoder.cpp",
+     "line": 210
+    },
+    "fifo_join": {
+     "status": "match",
+     "hand": "rx",
+     "extracted": "rx",
+     "file": "drivers/encoder/encoder.cpp",
+     "line": 185
+    },
+    "in_right": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "drivers/encoder/encoder.cpp",
+     "line": 184
+    },
+    "autopush": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "drivers/encoder/encoder.cpp",
+     "line": 184
+    },
+    "push_threshold": {
+     "status": "match",
+     "hand": 1,
+     "extracted": 1,
+     "file": "drivers/encoder/encoder.cpp",
+     "line": 184
+    }
+   },
+   "source_only": {
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "drivers/encoder/encoder.cpp",
+     "line": 189
+    },
+    "initial_dirs": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "drivers/encoder/encoder.cpp",
+     "line": 178
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "drivers/encoder/encoder.cpp",
+     "line": 150,
+     "name": "init",
+     "caller": "init"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 41,
+   "program": "hub75_row",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [],
+   "conditions": [],
+   "fields": {
+    "out_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "drivers/hub75/hub75.pio",
+     "line": 67
+    },
+    "out_count": {
+     "status": "match",
+     "hand": 5,
+     "extracted": 5,
+     "file": "drivers/hub75/hub75.pio",
+     "line": 67
+    },
+    "side_base": {
+     "status": "match",
+     "hand": 7,
+     "extracted": 7,
+     "file": "drivers/hub75/hub75.pio",
+     "line": 68
+    },
+    "initial_dirs": {
+     "status": "match",
+     "hand": 508,
+     "extracted": 508,
+     "file": "drivers/hub75/hub75.pio",
+     "line": 60
+    },
+    "initial_y": {
+     "status": "missing",
+     "hand": 8,
+     "extracted": null,
+     "reason": "hub75.pio:69-72 injects OUT Y before putting the latch count, with autopull on. The preload may stall."
+    },
+    "out_right": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "drivers/hub75/hub75.pio",
+     "line": 69
+    },
+    "autopull": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "drivers/hub75/hub75.pio",
+     "line": 69
+    },
+    "pull_threshold": {
+     "status": "match",
+     "hand": 32,
+     "extracted": 32,
+     "file": "drivers/hub75/hub75.pio",
+     "line": 69
+    }
+   },
+   "source_only": {
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "drivers/hub75/hub75.pio",
+     "line": 70
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "drivers/hub75/hub75.pio",
+     "line": 58,
+     "name": "hub75_row_program_init",
+     "caller": "hub75_row_program_init"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 42,
+   "program": "pwm_cluster",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [
+    "clk_sys_hz",
+    "out_base",
+    "out_count"
+   ],
+   "conditions": [],
+   "fields": {
+    "out_base": {
+     "status": "missing",
+     "hand": 2,
+     "extracted": null,
+     "file": "drivers/pwm/pwm_cluster.cpp",
+     "line": 366,
+     "reason": "pwm_cluster.cpp:274-291,366 derives the output span from a constructor-built channel map. The direction mask alone does not establish those values."
+    },
+    "out_count": {
+     "status": "missing",
+     "hand": 8,
+     "extracted": null,
+     "file": "drivers/pwm/pwm_cluster.cpp",
+     "line": 366,
+     "reason": "pwm_cluster.cpp:274-291,366 derives the output span from a constructor-built channel map. The direction mask alone does not establish those values."
+    },
+    "initial_dirs": {
+     "status": "match",
+     "hand": 1020,
+     "extracted": 1020,
+     "file": "drivers/pwm/pwm_cluster.cpp",
+     "line": 354
+    },
+    "out_right": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "drivers/pwm/pwm_cluster.cpp",
+     "line": 367
+    },
+    "autopull": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "drivers/pwm/pwm_cluster.cpp",
+     "line": 367
+    },
+    "pull_threshold": {
+     "status": "match",
+     "hand": 32,
+     "extracted": 32,
+     "file": "drivers/pwm/pwm_cluster.cpp",
+     "line": 367
+    }
+   },
+   "source_only": {
+    "fifo_join": {
+     "status": "missing",
+     "hand": null,
+     "extracted": "none",
+     "reason": "pwm_cluster.cpp:368 explicitly selects separate queues, the implicit hand default.",
+     "file": "drivers/pwm/pwm_cluster.cpp",
+     "line": 368
+    },
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "drivers/pwm/pwm_cluster.cpp",
+     "line": 392
+    },
+    "initial_pins": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "drivers/pwm/pwm_cluster.cpp",
+     "line": 353
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "drivers/pwm/pwm_cluster.cpp",
+     "line": 269,
+     "name": "init",
+     "caller": "init"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "converted"
+  },
+  {
+   "id": 43,
+   "program": "st7789_parallel",
+   "host": "needs_edits",
+   "assign_pins": "unchanged",
+   "params": "unchanged",
+   "assumptions": {
+    "assign_pins": [
+     {
+      "file": "drivers/st7789/st7789.hpp",
+      "line": 14,
+      "message": "NO_QSTR is not defined in the supplied input"
+     },
+     {
+      "file": "drivers/st7789/st7789.hpp",
+      "line": 67,
+      "message": "Pre-configuration call pio_set_gpio_base does not change the selected SM setup"
+     },
+     {
+      "message": "Assigned pins.d0 to GPIO 0",
+      "parameter": "pins.d0",
+      "gpio": 0
+     },
+     {
+      "message": "Assigned pins.wr_sck to GPIO 8",
+      "parameter": "pins.wr_sck",
+      "gpio": 8
+     }
+    ],
+    "params": [
+     {
+      "file": "drivers/st7789/st7789.hpp",
+      "line": 14,
+      "message": "NO_QSTR is not defined in the supplied input"
+     },
+     {
+      "file": "drivers/st7789/st7789.hpp",
+      "line": 67,
+      "message": "Pre-configuration call pio_set_gpio_base does not change the selected SM setup"
+     }
+    ]
+   },
+   "missing_params": [
+    "clk_sys_hz"
+   ],
+   "conditions": [
+    "tx_service"
+   ],
+   "fields": {
+    "out_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "drivers/st7789/st7789.hpp",
+     "line": 91
+    },
+    "out_count": {
+     "status": "match",
+     "hand": 8,
+     "extracted": 8,
+     "file": "drivers/st7789/st7789.hpp",
+     "line": 91
+    },
+    "side_base": {
+     "status": "match",
+     "hand": 10,
+     "extracted": 10,
+     "file": "drivers/st7789/st7789.hpp",
+     "line": 92
+    },
+    "initial_dirs": {
+     "status": "match",
+     "hand": 2044,
+     "extracted": 2044,
+     "file": "drivers/st7789/st7789.hpp",
+     "line": 87
+    },
+    "fifo_join": {
+     "status": "match",
+     "hand": "tx",
+     "extracted": "tx",
+     "file": "drivers/st7789/st7789.hpp",
+     "line": 93
+    },
+    "out_right": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "drivers/st7789/st7789.hpp",
+     "line": 94
+    },
+    "autopull": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "drivers/st7789/st7789.hpp",
+     "line": 94
+    },
+    "pull_threshold": {
+     "status": "match",
+     "hand": 8,
+     "extracted": 8,
+     "file": "drivers/st7789/st7789.hpp",
+     "line": 94
+    }
+   },
+   "source_only": {
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "drivers/st7789/st7789.hpp",
+     "line": 102
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "drivers/st7789/st7789.hpp",
+     "line": 61,
+     "name": "ST7789",
+     "caller": "ST7789"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "unchanged"
+  },
+  {
+   "id": 44,
+   "program": "cosmic_unicorn",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [],
+   "conditions": [],
+   "fields": {
+    "out_base": {
+     "status": "different",
+     "hand": 2,
+     "extracted": 17,
+     "file": "libraries/cosmic_unicorn/cosmic_unicorn.cpp",
+     "line": 259,
+     "reason": "cosmic_unicorn.hpp:16-24 and cosmic_unicorn.cpp:249-261 use GPIO 13 for clock, 14-16 for SET and 17-20 for rows. The hand profile remaps the bus and omits the initial highs on 16-20."
+    },
+    "out_count": {
+     "status": "match",
+     "hand": 4,
+     "extracted": 4,
+     "file": "libraries/cosmic_unicorn/cosmic_unicorn.cpp",
+     "line": 259
+    },
+    "set_base": {
+     "status": "different",
+     "hand": 6,
+     "extracted": 14,
+     "file": "libraries/cosmic_unicorn/cosmic_unicorn.cpp",
+     "line": 260,
+     "reason": "cosmic_unicorn.hpp:16-24 and cosmic_unicorn.cpp:249-261 use GPIO 13 for clock, 14-16 for SET and 17-20 for rows. The hand profile remaps the bus and omits the initial highs on 16-20."
+    },
+    "set_count": {
+     "status": "match",
+     "hand": 3,
+     "extracted": 3,
+     "file": "libraries/cosmic_unicorn/cosmic_unicorn.cpp",
+     "line": 260
+    },
+    "side_base": {
+     "status": "different",
+     "hand": 9,
+     "extracted": 13,
+     "file": "libraries/cosmic_unicorn/cosmic_unicorn.cpp",
+     "line": 261,
+     "reason": "cosmic_unicorn.hpp:16-24 and cosmic_unicorn.cpp:249-261 use GPIO 13 for clock, 14-16 for SET and 17-20 for rows. The hand profile remaps the bus and omits the initial highs on 16-20."
+    },
+    "initial_dirs": {
+     "status": "different",
+     "hand": 1020,
+     "extracted": 2088960,
+     "file": "libraries/cosmic_unicorn/cosmic_unicorn.cpp",
+     "line": 251,
+     "reason": "cosmic_unicorn.hpp:16-24 and cosmic_unicorn.cpp:249-261 use GPIO 13 for clock, 14-16 for SET and 17-20 for rows. The hand profile remaps the bus and omits the initial highs on 16-20."
+    },
+    "fifo_join": {
+     "status": "match",
+     "hand": "tx",
+     "extracted": "tx",
+     "file": "libraries/cosmic_unicorn/cosmic_unicorn.cpp",
+     "line": 264
+    },
+    "out_right": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "libraries/cosmic_unicorn/cosmic_unicorn.cpp",
+     "line": 256
+    },
+    "autopull": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "libraries/cosmic_unicorn/cosmic_unicorn.cpp",
+     "line": 256
+    },
+    "pull_threshold": {
+     "status": "match",
+     "hand": 32,
+     "extracted": 32,
+     "file": "libraries/cosmic_unicorn/cosmic_unicorn.cpp",
+     "line": 256
+    }
+   },
+   "source_only": {
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "libraries/cosmic_unicorn/cosmic_unicorn.cpp",
+     "line": 301
+    },
+    "initial_pins": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 2031616,
+     "reason": "The driver sets GPIO 16-20 high before init. The hand profile did not include the pin levels.",
+     "file": "libraries/cosmic_unicorn/cosmic_unicorn.cpp",
+     "line": 250
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "libraries/cosmic_unicorn/cosmic_unicorn.cpp",
+     "line": 117,
+     "name": "init",
+     "caller": "init"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "unchanged"
+  },
+  {
+   "id": 45,
+   "program": "HCSR04",
+   "host": "needs_edits",
+   "assign_pins": "unchanged",
+   "params": "unchanged",
+   "assumptions": {
+    "assign_pins": [
+     {
+      "message": "Assigned input to GPIO 0",
+      "parameter": "input",
+      "gpio": 0
+     },
+     {
+      "message": "Assigned output to GPIO 1",
+      "parameter": "output",
+      "gpio": 1
+     }
+    ],
+    "params": []
+   },
+   "missing_params": [],
+   "conditions": [],
+   "fields": {
+    "in_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "HCSR04/HCSR04.cpp",
+     "line": 33
+    },
+    "jmp_pin": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "HCSR04/HCSR04.cpp",
+     "line": 35
+    },
+    "set_base": {
+     "status": "match",
+     "hand": 3,
+     "extracted": 3,
+     "file": "HCSR04/HCSR04.cpp",
+     "line": 39
+    },
+    "set_count": {
+     "status": "match",
+     "hand": 1,
+     "extracted": 1,
+     "file": "HCSR04/HCSR04.cpp",
+     "line": 39
+    },
+    "initial_dirs": {
+     "status": "match",
+     "hand": 8,
+     "extracted": 8,
+     "file": "HCSR04/HCSR04.cpp",
+     "line": 37
+    },
+    "in_right": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "HCSR04/HCSR04.cpp",
+     "line": 41
+    },
+    "autopush": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "HCSR04/HCSR04.cpp",
+     "line": 41
+    },
+    "push_threshold": {
+     "status": "match",
+     "hand": 32,
+     "extracted": 32,
+     "file": "HCSR04/HCSR04.cpp",
+     "line": 41
+    }
+   },
+   "source_only": {
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "HCSR04/HCSR04.cpp",
+     "line": 43
+    },
+    "sm": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "The hand profile did not specify a state machine number.",
+     "file": "HCSR04/HCSR04.cpp",
+     "line": 43
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "HCSR04/HCSR04.cpp",
+     "line": 19,
+     "name": "HCSR04",
+     "caller": "HCSR04"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "unchanged"
+  },
+  {
+   "id": 46,
+   "program": "ledpanel",
+   "host": "cannot_run",
+   "assign_pins": "cannot_run",
+   "params": "cannot_run",
+   "assumptions": {},
+   "missing_params": [],
+   "conditions": [],
+   "fields": {
+    "out_base": {
+     "status": "different",
+     "hand": 0,
+     "extracted": 2,
+     "file": "ledpanel/ledpanel_worker.c",
+     "line": 187,
+     "reason": "ledpanel.h:72-85 and ledpanel_worker.c:185-189 use GPIO 2-15 with latch at 13. The hand profile shifts the whole bus down by two."
+    },
+    "out_count": {
+     "status": "match",
+     "hand": 11,
+     "extracted": 11,
+     "file": "ledpanel/ledpanel_worker.c",
+     "line": 187
+    },
+    "side_base": {
+     "status": "different",
+     "hand": 11,
+     "extracted": 13,
+     "file": "ledpanel/ledpanel_worker.c",
+     "line": 189,
+     "reason": "ledpanel.h:72-85 and ledpanel_worker.c:185-189 use GPIO 2-15 with latch at 13. The hand profile shifts the whole bus down by two."
+    },
+    "initial_dirs": {
+     "status": "different",
+     "hand": 16383,
+     "extracted": 65532,
+     "file": "ledpanel/ledpanel_worker.c",
+     "line": 185,
+     "reason": "ledpanel.h:72-85 and ledpanel_worker.c:185-189 use GPIO 2-15 with latch at 13. The hand profile shifts the whole bus down by two."
+    },
+    "out_right": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "ledpanel/ledpanel_worker.c",
+     "line": 194
+    },
+    "autopull": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "ledpanel/ledpanel_worker.c",
+     "line": 194
+    },
+    "pull_threshold": {
+     "status": "match",
+     "hand": 22,
+     "extracted": 22,
+     "file": "ledpanel/ledpanel_worker.c",
+     "line": 194
+    },
+    "in_right": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "ledpanel/ledpanel_worker.c",
+     "line": 191
+    },
+    "autopush": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "ledpanel/ledpanel_worker.c",
+     "line": 191
+    }
+   },
+   "source_only": {
+    "push_threshold": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 32,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "ledpanel/ledpanel_worker.c",
+     "line": 191
+    },
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "ledpanel/ledpanel_worker.c",
+     "line": 196
+    },
+    "sm": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "The hand profile did not specify a state machine number.",
+     "file": "ledpanel/ledpanel_worker.c",
+     "line": 196
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "ledpanel/ledpanel_worker.c",
+     "line": 171,
+     "name": "configure_pio_sm",
+     "caller": "core1_worker"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "cannot_run"
+  },
+  {
+   "id": 47,
+   "program": "onewire_read_byte",
+   "host": "unchanged",
+   "assign_pins": "unchanged",
+   "params": "unchanged",
+   "assumptions": {
+    "host": [
+     {
+      "file": "Limited_1_wire/onewire.cpp",
+      "line": 70,
+      "message": "Inherit the SM configuration of onewire_wait for injected jumps to onewire_read_byte"
+     }
+    ],
+    "assign_pins": [
+     {
+      "file": "Limited_1_wire/onewire.cpp",
+      "line": 70,
+      "message": "Inherit the SM configuration of onewire_wait for injected jumps to onewire_read_byte"
+     }
+    ],
+    "params": [
+     {
+      "file": "Limited_1_wire/onewire.cpp",
+      "line": 70,
+      "message": "Inherit the SM configuration of onewire_wait for injected jumps to onewire_read_byte"
+     }
+    ]
+   },
+   "missing_params": [],
+   "conditions": [
+    "host_exec"
+   ],
+   "fields": {
+    "out_base": {
+     "status": "different",
+     "hand": 2,
+     "extracted": 15,
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 57,
+     "reason": "onewire.cpp:18,45-62 binds every window to the constant GPIO 15, ignoring the constructor argument. The hand profile remaps it to 2."
+    },
+    "out_count": {
+     "status": "match",
+     "hand": 1,
+     "extracted": 1,
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 57
+    },
+    "set_base": {
+     "status": "different",
+     "hand": 2,
+     "extracted": 15,
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 55,
+     "reason": "onewire.cpp:18,45-62 binds every window to the constant GPIO 15, ignoring the constructor argument. The hand profile remaps it to 2."
+    },
+    "set_count": {
+     "status": "match",
+     "hand": 1,
+     "extracted": 1,
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 55
+    },
+    "side_base": {
+     "status": "different",
+     "hand": 2,
+     "extracted": 15,
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 60,
+     "reason": "onewire.cpp:18,45-62 binds every window to the constant GPIO 15, ignoring the constructor argument. The hand profile remaps it to 2."
+    },
+    "in_base": {
+     "status": "different",
+     "hand": 2,
+     "extracted": 15,
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 62,
+     "reason": "onewire.cpp:18,45-62 binds every window to the constant GPIO 15, ignoring the constructor argument. The hand profile remaps it to 2."
+    },
+    "sm_hz": {
+     "status": "missing",
+     "hand": 100000,
+     "extracted": null,
+     "reason": "No source clock supplied. A divider or a protocol target alone does not establish the actual rate."
+    },
+    "out_right": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 66
+    },
+    "autopull": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 66
+    },
+    "in_right": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 65
+    },
+    "autopush": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 65
+    }
+   },
+   "source_only": {
+    "push_threshold": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 32,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 65
+    },
+    "pull_threshold": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 32,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 66
+    },
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 131
+    },
+    "clkdiv": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 1250.0,
+     "reason": "The driver sets the divider. The hand table does not compare dividers directly.",
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 68
+    },
+    "sm": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "The hand profile did not specify a state machine number.",
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 70
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 39,
+     "name": "OneWire",
+     "caller": "OneWire"
+    }
+   ],
+   "host_exec": [
+    {
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 131,
+     "word": 0,
+     "translated": 0
+    }
+   ],
+   "hand_verdict": "unchanged"
+  },
+  {
+   "id": 48,
+   "program": "onewire_reset",
+   "host": "unchanged",
+   "assign_pins": "unchanged",
+   "params": "unchanged",
+   "assumptions": {
+    "host": [
+     {
+      "file": "Limited_1_wire/onewire.cpp",
+      "line": 70,
+      "message": "Inherit the SM configuration of onewire_wait for injected jumps to onewire_reset"
+     }
+    ],
+    "assign_pins": [
+     {
+      "file": "Limited_1_wire/onewire.cpp",
+      "line": 70,
+      "message": "Inherit the SM configuration of onewire_wait for injected jumps to onewire_reset"
+     }
+    ],
+    "params": [
+     {
+      "file": "Limited_1_wire/onewire.cpp",
+      "line": 70,
+      "message": "Inherit the SM configuration of onewire_wait for injected jumps to onewire_reset"
+     }
+    ]
+   },
+   "missing_params": [],
+   "conditions": [
+    "host_exec"
+   ],
+   "fields": {
+    "out_base": {
+     "status": "different",
+     "hand": 2,
+     "extracted": 15,
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 57,
+     "reason": "onewire.cpp:18,45-62 binds every window to the constant GPIO 15, ignoring the constructor argument. The hand profile remaps it to 2."
+    },
+    "out_count": {
+     "status": "match",
+     "hand": 1,
+     "extracted": 1,
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 57
+    },
+    "set_base": {
+     "status": "different",
+     "hand": 2,
+     "extracted": 15,
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 55,
+     "reason": "onewire.cpp:18,45-62 binds every window to the constant GPIO 15, ignoring the constructor argument. The hand profile remaps it to 2."
+    },
+    "set_count": {
+     "status": "match",
+     "hand": 1,
+     "extracted": 1,
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 55
+    },
+    "side_base": {
+     "status": "different",
+     "hand": 2,
+     "extracted": 15,
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 60,
+     "reason": "onewire.cpp:18,45-62 binds every window to the constant GPIO 15, ignoring the constructor argument. The hand profile remaps it to 2."
+    },
+    "in_base": {
+     "status": "different",
+     "hand": 2,
+     "extracted": 15,
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 62,
+     "reason": "onewire.cpp:18,45-62 binds every window to the constant GPIO 15, ignoring the constructor argument. The hand profile remaps it to 2."
+    },
+    "sm_hz": {
+     "status": "missing",
+     "hand": 100000,
+     "extracted": null,
+     "reason": "No source clock supplied. A divider or a protocol target alone does not establish the actual rate."
+    },
+    "out_right": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 66
+    },
+    "autopull": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 66
+    },
+    "in_right": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 65
+    },
+    "autopush": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 65
+    }
+   },
+   "source_only": {
+    "push_threshold": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 32,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 65
+    },
+    "pull_threshold": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 32,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 66
+    },
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 94
+    },
+    "clkdiv": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 1250.0,
+     "reason": "The driver sets the divider. The hand table does not compare dividers directly.",
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 68
+    },
+    "sm": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "The hand profile did not specify a state machine number.",
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 70
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 39,
+     "name": "OneWire",
+     "caller": "OneWire"
+    }
+   ],
+   "host_exec": [
+    {
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 78,
+     "word": 0,
+     "translated": 0
+    },
+    {
+     "file": "Limited_1_wire/onewire.cpp",
+     "line": 94,
+     "word": 0,
+     "translated": 0
+    }
+   ],
+   "hand_verdict": "unchanged"
+  },
+  {
+   "id": 49,
+   "program": "pio_rotary_encoder",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [],
+   "conditions": [],
+   "fields": {
+    "in_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "Rotary_encoder/pio_rotary_encoder.cpp",
+     "line": 33
+    },
+    "entry": {
+     "status": "match",
+     "hand": 16,
+     "extracted": 16,
+     "file": "Rotary_encoder/pio_rotary_encoder.cpp",
+     "line": 44
+    },
+    "irq_roles": {
+     "status": "missing",
+     "hand": {
+      "0": "host",
+      "1": "host"
+     },
+     "extracted": null,
+     "reason": "The reader does not infer host or peer IRQ ownership from interrupt handlers."
+    },
+    "in_right": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "Rotary_encoder/pio_rotary_encoder.cpp",
+     "line": 36
+    },
+    "autopush": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "Rotary_encoder/pio_rotary_encoder.cpp",
+     "line": 36
+    }
+   },
+   "source_only": {
+    "push_threshold": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 32,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "Rotary_encoder/pio_rotary_encoder.cpp",
+     "line": 36
+    },
+    "sm": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "The hand profile did not specify a state machine number.",
+     "file": "Rotary_encoder/pio_rotary_encoder.cpp",
+     "line": 44
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "Rotary_encoder/pio_rotary_encoder.cpp",
+     "line": 16,
+     "name": "RotaryEncoder",
+     "caller": "RotaryEncoder"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "needs_edits"
+  },
+  {
+   "id": 50,
+   "program": "Z80_read",
+   "host": "needs_edits",
+   "assign_pins": "needs_edits",
+   "params": "needs_edits",
+   "assumptions": {},
+   "missing_params": [],
+   "conditions": [],
+   "fields": {
+    "out_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "Z80/Z80.c",
+     "line": 60
+    },
+    "out_count": {
+     "status": "match",
+     "hand": 8,
+     "extracted": 8,
+     "file": "Z80/Z80.c",
+     "line": 60
+    },
+    "set_base": {
+     "status": "different",
+     "hand": 10,
+     "extracted": 20,
+     "file": "Z80/Z80.c",
+     "line": 62,
+     "reason": "Z80.pio:8-18 and Z80.c:41-62 put DIR and OE at GPIO 20-21 beyond the address and strobe pins. The hand profile packs them at 10-11."
+    },
+    "set_count": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "Z80/Z80.c",
+     "line": 62
+    },
+    "in_base": {
+     "status": "match",
+     "hand": 2,
+     "extracted": 2,
+     "file": "Z80/Z80.c",
+     "line": 58
+    },
+    "initial_dirs": {
+     "status": "different",
+     "hand": 4092,
+     "extracted": 3146748,
+     "file": "Z80/Z80.c",
+     "line": 54,
+     "reason": "Z80.pio:8-18 and Z80.c:41-62 put DIR and OE at GPIO 20-21 beyond the address and strobe pins. The hand profile packs them at 10-11."
+    },
+    "out_right": {
+     "status": "match",
+     "hand": true,
+     "extracted": true,
+     "file": "Z80/Z80.c",
+     "line": 66
+    },
+    "autopull": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "Z80/Z80.c",
+     "line": 66
+    },
+    "in_right": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "Z80/Z80.c",
+     "line": 64
+    },
+    "autopush": {
+     "status": "match",
+     "hand": false,
+     "extracted": false,
+     "file": "Z80/Z80.c",
+     "line": 64
+    }
+   },
+   "source_only": {
+    "push_threshold": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 32,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "Z80/Z80.c",
+     "line": 64
+    },
+    "pull_threshold": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 32,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "Z80/Z80.c",
+     "line": 66
+    },
+    "entry": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "Explicit in the source and equal to the implicit converter default.",
+     "file": "Z80/Z80.c",
+     "line": 82
+    },
+    "sm": {
+     "status": "missing",
+     "hand": null,
+     "extracted": 0,
+     "reason": "The hand profile did not specify a state machine number.",
+     "file": "Z80/Z80.c",
+     "line": 82
+    }
+   },
+   "candidate_inits": [
+    {
+     "file": "Z80/Z80.c",
+     "line": 15,
+     "name": "configure_pio_sm",
+     "caller": "main"
+    }
+   ],
+   "host_exec": [],
+   "hand_verdict": "needs_edits"
+  }
+ ]
+}
