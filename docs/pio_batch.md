@@ -54,6 +54,36 @@ Programs can have more than one blocker.
 | Nonblocking FIFO operation on a joined FIFO | 3 | Chip's FIFOs are 4 words |
 | Other rules: synchronizer bypass, FIFO status, TX refill behavior | 3 | Differences in how the two chips behave |
 
+## Update: settings read from the C code
+
+Added 2026-12-28, after the results above. The converter now reads C blocks that set
+up several programs, and separate C or C++ files
+([Amendment 5](pio_converter.md#amendment-5-c-blocks-with-several-programs-and-separate-host-files)).
+The 50 programs were run again with no hand-copied settings:
+
+| Input | Run |
+| --- | --- |
+| `.pio` file and the project's C files | 4 of 50 |
+| the same, with `--assign-pins` choosing free pins | 13 of 50 |
+| the same, with pins and other run-time arguments given ([`host.json`](../test/pio_batch/host.json)) | 14 of 50 |
+| `.pio` file and the hand settings, C blocks left in | 18 of 50 (was 15) |
+
+- `ccount`, `pio_i2s_mclk` and `djtag_tdo` no longer need their C blocks removed.
+  `joybus` runs once its `init` setting names the send or the receive setup, which
+  have different entry points. Its C code divides integers, so with a 125 MHz system
+  clock the original runs at 10.42 MHz, not 10 MHz.
+- All 14 give the same program words as with the hand settings. No program that was
+  blocked with hand settings now runs.
+- Of 392 hand-copied fields, 218 match, 148 are not found and 26 differ. Each
+  difference is explained from the source in
+  [`extracted.json`](../test/pio_batch/extracted.json). Most are our choice of pin
+  numbers. Two are mistakes in the hand settings: `usb_edge_detector` and
+  `usb_nrzi_decoder` were swapped, and `sdio_cmd_clk` listed two of its six bypassed
+  pins. Neither changes a result.
+- `servo`, `pwm_one_bit_dither`, `pwm_cluster` and `cosmic_unicorn` run with hand
+  settings but not from their C files. Their C code computes settings at run time,
+  hides them in macros, or changes the state machine later.
+
 ## Gaps worth fixing in the converter
 
 1. **C setup reader.** It gives up on a `.pio` file whose C block sets up several

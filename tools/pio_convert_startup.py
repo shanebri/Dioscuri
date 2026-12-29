@@ -3,14 +3,16 @@
 from dataclasses import dataclass, replace
 
 if __package__:
+    from .pio_convert_c import Unknown
     from .pio_convert_frontend import Instruction, decode
 else:
+    from pio_convert_c import Unknown
     from pio_convert_frontend import Instruction, decode
 
 MASK = (1 << 32) - 1
 
 
-def execute(p, sequence, c, overrides, issue):
+def execute(p, sequence, c, overrides, issue, sources, unknown):
     ss = p.meta["sideset"]
     origin = max(0, p.meta["origin"])
     windows = {}
@@ -29,15 +31,39 @@ def execute(p, sequence, c, overrides, issue):
             mask = ((1 << count) - 1) << base
             c[key] = (c[key] & ~mask) | ((data << base) & mask)
 
-    for index, (line, action, word) in enumerate(sequence):
+    for index, (loc, action, word) in enumerate(sequence):
+        line = loc.line
         last = index == len(sequence) - 1
+        if action == "restart":
+            regs[6], cin, cout = 0, 0, 32
+            continue
+        if action == "clear_fifos":
+            tx.clear()
+            continue
+        if action in ("initial_pins", "initial_dirs"):
+            mask, data = word
+            if action not in overrides and c[action] is not None:
+                c[action] = (c[action] & ~mask) | data
+            continue
         if action == "put":
             if len(tx) >= (8 if c["fifo_join"] == "tx" else 0 if c["fifo_join"] == "rx" else 4):
                 issue("startup_fifo", line, "Startup TX FIFO unavailable or full")
                 break
             tx.append(word)
             continue
+        # Data can stay symbolic. Instruction class, side effects, counts
+        # and FIFO service must be known, even with register overrides.
+        if action == "set_unknown":
+            dest, data = word
+            word = 0xE000 | (dest << 5)
         i = decode(word, ss)
+        key = {1: "initial_x", 2: "initial_y", 6: "initial_isr", 7: "initial_osr"}.get(i.sel)
+        if i.op == 4:
+            key = "initial_osr"
+        if i.op == 0:
+            key = "entry"
+        if i.op == 7 and i.sel in (0, 4):
+            key = "initial_pins" if i.sel == 0 else "initial_dirs"
         if not i.legal():
             issue("startup", line, "Reserved setup instruction")
             break
@@ -61,13 +87,15 @@ def execute(p, sequence, c, overrides, issue):
             if i.sel in (0, 4):
                 write("set", i.sel == 4, i.idx)
             else:
-                regs[i.sel] = i.idx
+                regs[i.sel] = data if action == "set_unknown" else i.idx
         elif i.op == 5 and i.sel in (1, 2, 6, 7) and (i.idx & 7) in regs:
             if i.sel == 7 and c["autopull"] and tx and cout >= (c["pull_threshold"] or 32):
                 issue("startup_fifo", line, "MOV OSR could discard a stopped-SM refill")
                 break
             value = regs[i.idx & 7]
-            if i.idx & 8:
+            if isinstance(value, Unknown):
+                pass
+            elif i.idx & 8:
                 value ^= MASK
             elif i.idx & 16:
                 value = int(f"{value:032b}"[::-1], 2)
@@ -81,7 +109,11 @@ def execute(p, sequence, c, overrides, issue):
                 issue("startup", line, "Pre-enable OUT may stall for autopull")
                 break
             n = i.idx or 32
-            if c["out_right"]:
+            if isinstance(regs[7], Unknown):
+                data = regs[7]
+                if n == 32:
+                    regs[7] = 0
+            elif c["out_right"]:
                 regs[7], data = divmod(regs[7], 1 << n)
             else:
                 data, regs[7] = divmod(regs[7] << n, 1 << 32)
@@ -99,6 +131,8 @@ def execute(p, sequence, c, overrides, issue):
         else:
             issue("startup", line, "Unsupported or non-final blocking startup instruction")
             break
+        if key and i.op in (0, 3, 4, 5, 7) and key not in overrides:
+            sources[key] = loc.record()
         if i.delay:
             issue("startup", line, "Delay on a folded instruction requires review")
             break
@@ -110,11 +144,27 @@ def execute(p, sequence, c, overrides, issue):
     if sequence:
         for dest, key in ((1, "initial_x"), (2, "initial_y"), (6, "initial_isr"), (7, "initial_osr")):
             if key not in overrides and (dest != 7 or cout == 0):
-                c[key] = regs[dest]
+                value = regs[dest]
+                if isinstance(value, Unknown):
+                    unknown.setdefault("startup", set()).update(value.names)
+                    issue("startup", sequence[-1][0].line, "Unknown startup data for " + key)
+                    sources.pop(key, None)
+                else:
+                    c[key] = value
+        if cout == 32 and regs[7] and "initial_osr" not in overrides:
+            issue("startup_count", sequence[-1][0].line, "Restart retains OSR data at the empty count")
         if cin or cout not in (0, 32):
-            issue("startup_count", sequence[-1][0], f"Cannot preload ISR count {cin} or OSR count {cout}")
+            issue(
+                "startup_count", sequence[-1][0].line, f"Cannot preload ISR count {cin} or OSR count {cout}"
+            )
+        if any(isinstance(v, Unknown) for v in tx):
+            for v in tx:
+                if isinstance(v, Unknown):
+                    unknown.setdefault("startup", set()).update(v.names)
+            issue("startup_fifo", sequence[-1][0].line, "Unknown startup data remains queued in TX")
+            tx.clear()
         if len(tx) > 4:
-            issue("startup_fifo", sequence[-1][0], "Remaining TX data exceeds four words")
+            issue("startup_fifo", sequence[-1][0].line, "Remaining TX data exceeds four words")
     return windows, deferred, tx
 
 

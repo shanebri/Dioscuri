@@ -278,12 +278,16 @@ such as `enc_pins.a` or `gpio_get(pin)`, becomes a named unknown. It is reported
 | unknown condition, branch without setup effects | ignored |
 | unknown condition, branch that selects P's program over another's | P's branch, listed under `assumptions` |
 | unknown condition, branch that leaves the function with an error before setup | not taken, listed under `assumptions` |
+| unknown condition around P's whole initialization, with no other setup in its `else` | taken, listed under `assumptions` |
 | any other unknown condition with setup effects | the affected fields are unknown |
 | loop around the whole setup | one pass, with the loop variable unknown |
 | loop with setup effects inside a setup | unknown, unless the bounds are known and small |
 | `#ifdef` or `#if defined` of a name defined nowhere in the input | false, listed under `assumptions`. Names set by the SDK or compiler stay unknown |
 | known harmless SDK calls (DMA, interrupts, pulls, GPIO function, clocks, delays, printing) | ignored |
 | other unknown call between P's first configuration call and its enable | `needs_edits`, unless the sidecar lists it in `ignore_calls` |
+| unknown call before P's configuration that is given P's PIO or state machine | listed under `assumptions` |
+| `goto` in or around the setup | `needs_edits` |
+| SM settings changed by any other function that may act on P's state machine | `needs_edits` |
 | direct writes to PIO state machine registers or instruction memory | `needs_edits` |
 
 `sm_config_set_in_pin_count` has no effect on the RP2040, which always reads 32 pins.
@@ -344,6 +348,23 @@ python3 -m pytest -q test/test_pio_convert*.py
 python3 test/run_pio_convert_rtl.py
 ```
 
+To include a driver, pass each relevant source or header with `--host`.
+A directory argument searches recursively for C and C++ files mentioning
+a program in the input. Supply helper files explicitly if they do not name
+a program. The reader never follows includes, invokes an external preprocessor or
+executes the host code. For example, with a checkout in `$project` and a local profile,
+run
+
+```sh
+python3 tools/pio_convert.py "$project/device.pio" --host "$project/driver.cpp" \
+    --host "$project/pins.h" --config profile.json --summary
+```
+
+Add `--assign-pins` for a provisional wiring plan. This chooses distinct
+available RP GPIO numbers for unresolved pin-only arguments and repeats
+the analysis with those numbers. Check the resulting `assumptions` and
+`pin_map` before wiring. This option supplies no clock or data parameters.
+
 Without `--summary`, stdout is a JSON array of reports. With `-o DIR`, files
 go in `DIR/<source-stem>/`, named after each program. The JSON report includes
 all findings with one-based source lines, missing values, configuration,
@@ -355,6 +376,16 @@ applies. Each service requirement carries a `code`, a one-based source
 the distinct condition codes, for example `[if rx_service, irq_service]`.
 A successful analysis exits zero even when some programs need edits.
 File errors and invalid sidecar structure give a nonzero exit.
+
+`field_sources` maps each extracted setting to a file and one-based line.
+For a setter, this is the call site. For an SDK default it is the creation
+of the configuration. `candidate_inits` gives each initializer and caller.
+`assumptions` lists branch choices, unknown calls given the selected PIO
+or SM before configuration, explicitly ignored calls and assigned GPIOs.
+A whole-initialization guard describes the path on which the driver starts
+the program. Check that path against the intended use of the driver. `host_exec` lists injections into a running SM with their source
+locations, RP words and, when possible, translated words. The corresponding
+condition requires porting the host operation at that point in the protocol.
 
 The report separates source GPIO configuration from physical register
 values. `missing_params` lists unresolved SDK arguments, including arguments
@@ -414,11 +445,23 @@ profile for `blink.pio` at one million SM ticks per second.
 | `irq_roles` | Object keyed by **resolved** flag number, e.g. `{"4": "host", "7": "cross_sm"}`. Host means polling and setting or clearing a local flag suffices. |
 | `initial_pins`, `initial_dirs`, `open_drain` | Integer masks in RP GPIO numbering, default zero. A direction bit of one enables output. Open drain declares external low-drive/release semantics. |
 | `initial_x`, `initial_y`, `initial_isr`, `initial_osr` | Unsigned 32-bit preloads. Writing ISR or OSR sets its count to zero. Even OSR value zero requires a write for a full OSR. |
-| `params` | Object mapping named C parameters to integer or boolean values. |
+| `params` | Numeric or boolean bindings for arguments or the verbatim unknowns in `missing_params`, such as `pins.data`, `pins[i]` or `gpio_get(pin)`. |
+| `init` | Select a named initializer or its calling function. Differing sites within the selection still require review. |
+| `ignore_calls` | Array of unknown helper names whose effects the user has reviewed and accepts ignoring. Each use is reported. |
 | `output_invert` | RP GPIO mask for inverted side-set or SET data, including the initial level. |
 | `sync_bypass`, `sync_mask` | Boolean for all inputs or an explicit RP GPIO mask of bypassed inputs. A supplied mask takes precedence. |
 | `sm_hz`, `tolerance_ppm` | Requested SM rate and allowed absolute error. Default tolerance is zero. |
 | `clk_sys_hz`, `clkdiv` | Alternative rate input from the original system clock and RP 16.8 divider. Direct `sm_hz` takes precedence. |
+
+Supply a runtime result under its name or expression in `params`. For
+example, `{"params": {"delay": 1000, "gpio_get(pin)": 0}}` binds a computed
+delay and an input sample. Values in the outer profile override the
+corresponding extracted fields. When an unknown TX word is pulled into
+OSR and copied into X, a profile supplying both `initial_osr` and `initial_x`
+covers those final values. Supplying just X leaves OSR unresolved.
+Queued data, counts, runtime reconfiguration and unknown instructions
+still need review. Omit a host file only when the sidecar describes an
+independent setup and the corresponding driver will not be used.
 
 For example, a mode 3 profile for the second plain SPI program selects
 eight-bit frames and a 25 MHz SM rate. Its SCK rate is 6.25 MHz.
@@ -435,15 +478,15 @@ eight-bit frames and a 25 MHz SM rate. Its SCK rate is 6.25 MHz.
 }
 ```
 
-The reader applies directives, recognized C SDK settings and finally explicit
-profile fields. It associates shared initializers by default-config calls.
-A restricted expression parser handles integer and boolean literals, simple
-object-like defines, typed constants, public symbols and offsets, arithmetic,
-comparisons, masks, shifts, casts, ternaries and supported SDK encoders.
-It never executes C. Conditional statements, conflicting settings, unknown
-operands and unmodeled startup calls can require overrides or edits. General
-preprocessing, floating-point clock calculations, arbitrary functions and
-pointer analysis are outside this reader. Review external host code separately.
+The reader applies directives, recognized SDK settings and finally explicit
+profile fields. The expression parser handles object-like macros, typed
+constants, public symbols and offsets, arithmetic, comparisons, masks,
+shifts, casts, ternaries and supported SDK encoders. Integer division
+truncates before conversion to float. Floating-point operations use single
+precision. The SDK clock setter rounds to the nearest 1/256 for the
+RP2040 build. Set `clk_sys_hz` to compute a rate from the resulting divider.
+For example, dividing 125 MHz by 10 MHz with two integer operands gives
+a divider of 12 and an SM rate of about 10.417 MHz.
 
 For `input_timing`, the condition includes `line`, `N`, `min_divider`, `D`
 and `limit_ns`. The last two are null until the clock is known. At D = 2
@@ -473,7 +516,11 @@ print(result.verdict, result.report["registers"], result.words)
 ```
 
 `parse` returns a pioasm-style dictionary. `convert` and `convert_file` return
-one Result per program. `result.write(directory)` writes that program's files.
+one Result per program. Both take `host={"driver.cpp": text}` and
+`assign_pins=True` as keyword arguments. Both options default off.
+`convert_file` also accepts a list of paths. Set `source="device.pio"` on
+`convert` to name the embedded C source in reports.
+`result.write(directory)` writes that program's files.
 `translate_word(word, sideset=None, *, sm=None, gpio_map=None, in_base=None,
 pc_map=None, pc=None)` converts a single host-provided EXEC word or raises
 ValueError. Use the JSON sideset object, absolute RP GPIO to input index
@@ -594,10 +641,44 @@ the [Dioscuri ISA](isa.md) and [host register map](info.md).
   then starts its delay. An unpaired signal, external acknowledgment,
   wait without a producer or declared host role requires `irq_service`.
   The report names each resolved flag to service by polling between ticks.
-* **Stopped setup.** The reader follows one initializer and one PIO/SM
-  pair, including simple aliases. It stops at an unmodeled startup call.
-  A second initializer, ambiguous identity, conditional setup and setup
-  instructions after enable require review. It folds SET, register MOV
+* **Host source.** The tokenizer splices backslash-newline pairs before
+  comments and literals, retaining physical source lines. A continued line
+  comment hiding a PIO operation triggers review. The reader recognizes
+  raw strings, character literals, digit separators and nested conditional
+  directives. A bounded function index identifies embedded and separate initializers.
+  The statement reader binds calls by name and arity, with up to six active
+  functions and no recursion. It takes a snapshot for each configuration
+  copy and SM init. Pointer arguments retain object identity. A shared
+  member needs a unique writer and matching receiver. If candidates
+  disagree, only their common settings are retained for diagnosis.
+  A generic SDK configuration must supply compatible side-set and wrap.
+  A different wrap is allowed only if no earlier word wraps and the last
+  word always jumps. A proven injected jump to another loaded program can
+  carry the initialized SM's configuration to that program.
+* **Control flow.** The reader takes known branches. It records a choice
+  between programs or a successful path past an error return. It assumes
+  entry into a guarded whole initialization if the alternative has no setup
+  effects, then follows statements after the guard in order. A conditional
+  setter alone stays unresolved. A `do` loop ending in `while (0)` runs
+  once. The reader rejects jumps and labels in followed functions, ambiguous
+  overloads, omitted default arguments and unresolved template calls.
+  Mutable static locals have unknown values. It considers one iteration
+  around a whole setup, with an unknown loop index. Within setup it can
+  execute a simple increasing loop of up to 32 iterations. Macros absent
+  from the supplied input in a definedness test are reported as absent
+  except for possible SDK or compiler definitions. General preprocessing,
+  token pasting, arbitrary aliases and indirect calls remain outside the
+  supported subset. Inputs are limited to two million characters per file,
+  four million in total, and 300,000 tokens across units. There are also
+  bounds on nesting, candidates, statements and expression expansion.
+* **Stopped setup.** The SDK stops the SM, applies the configuration,
+  clears both queues and debug flags, restarts the SM and divider, and
+  injects a JMP to the entry address. This writes zero on mandatory
+  side-set. Restart clears ISR and resets the shift counts to 0 in and
+  32 out. X, Y, OSR data and the pin latches survive restart. The reader
+  tracks pin setters, live windows, wrap, clock, queue clears and restarts
+  in order. Repeated init of the same SM, ambiguous state, direct register
+  writes or unmodeled calls during setup require review. It folds SET, register MOV
   and OUT, puts, known PULLs and direct JMPs in order. Each instruction
   also writes any enabled side-set bits, including implicit mandatory zero.
   A PULL with autopull and a below-threshold count leaves queued data in
@@ -607,6 +688,16 @@ the [Dioscuri ISA](isa.md) and [host register map](info.md).
   edits. Host writes can establish ISR count zero and OSR count zero.
   Leaving OSR untouched preserves the reset count of 32. Other final
   counts require edits. Use RESUME at PC 0 for register preloads.
+* **Running injections.** The first enable ends the startup sequence.
+  A known instruction accepted by `translate_word` adds `host_exec`.
+  A jump needs a known target in the converted image and an unambiguous
+  page. Unknown operands and untranslatable words require edits.
+  Nested operations in expressions, callbacks or macros must be accounted
+  for or the reader refuses the program. It also checks other functions
+  for possible SM configuration and register writes. Different parameter
+  names alone give no evidence that the SM is distinct. Ordinary enable,
+  restart and FIFO operations in service routines stay outside startup.
+  The reader does not port host code or verify its timing.
 * **One-shot code.** An unresolved final blocking PULL or WAIT PIN/GPIO
   precedes the body, outside wrap. Its delay starts on release. For a
   nonzero entry, a jump can spend one delay tick. Without one, a full
@@ -655,6 +746,30 @@ the [Dioscuri ISA](isa.md) and [host register map](info.md).
   the reset interval and any driver-enable transients separately.
 
 ### Evidence and limits
+
+To reproduce the host comparison, place the repositories at the revisions
+in [the manifest](../test/pio_batch/manifest.json) under `$sources` and run
+
+```sh
+python3 test/pio_batch/extract.py "$sources" --output "$run/extracted.json"
+```
+
+The [input list](../test/pio_batch/host.json) contains only paths and
+runtime parameters. The [comparison](../test/pio_batch/extracted.json)
+covers three passes over 50 programs. Host files alone give four runs,
+automatic pin assignment gives 13 and explicit parameters give 14.
+The parameter pass matches 218 of 392 hand settings, leaves 148 missing
+and finds 26 differences. Tone uses the example delay of 1000. Cosmic
+Unicorn's teardown writes the display SM's pins, so its driver needs
+review even with a complete pin profile. The script records
+explicit settings omitted from the hand table separately in `source_only`.
+It counts a field as extracted only with source evidence and fails on
+an unexplained difference or a new runs verdict among the 31 previously
+blocked programs. The 19 hand-configured examples include choices the
+reader cannot prove, such as which Joybus entry the host will use.
+HCSR04, the LED panel and the rotary encoder were held out for a separate
+source check. These results concern extraction. The earlier batch model,
+RTL and gate evidence applies to the earlier hand profiles.
 
 The fixtures use explicit test profiles. Single-pin examples use GPIO 2.
 Data and clock pairs use GPIOs 2 and 3, as do the quadrature inputs.

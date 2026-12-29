@@ -1,13 +1,12 @@
 """Conservative SDK configuration extraction and Dioscuri pin allocation."""
 
 import math
-import re
 
 if __package__:
-    from . import pio_convert_c as cexpr
+    from . import pio_convert_reader as reader
     from . import pio_convert_startup as startup
 else:
-    import pio_convert_c as cexpr
+    import pio_convert_reader as reader
     import pio_convert_startup as startup
 
 DEFAULT = dict(
@@ -74,396 +73,7 @@ SETTERS = {
 }
 
 
-def literal(token):
-    if token in ("true", "false"):
-        return token == "true"
-    if token in ("PIO_FIFO_JOIN_NONE", "PIO_FIFO_JOIN_TX", "PIO_FIFO_JOIN_RX"):
-        return token.split("_")[-1].lower()
-    if re.fullmatch(r"(?:0[xX][a-fA-F0-9]+|0[bB][01]+|0|[1-9]\d*)[uUlL]*", token):
-        return int(token.rstrip("uUlL"), 0)
-    if re.fullmatch(r"\d+\.\d*[fF]?", token):
-        return float(token.rstrip("fF"))
-    return None
-
-
-def sdk_blocks(program, blocks):
-    """A shared initializer may live under a different .program (e.g. SPI)."""
-    for owner, line, block in blocks:
-        if block["lang"] != "c-sdk":
-            continue
-        code = re.sub(
-            r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"',
-            lambda m: "\n" * m[0].count("\n") + " ",
-            block["contents"],
-            flags=re.S,
-        )
-        names = re.findall(r"\b(\w+)_program_get_default_config\s*\(", code)
-        if program.name in names or owner in ("", program.name):
-            yield line + 1, code
-
-
-def _conditional_ranges(code):
-    """Find simple C control bodies without interpreting their predicates."""
-
-    def closing(start, left, right):
-        depth = 0
-        for index in range(start, len(code)):
-            depth += (code[index] == left) - (code[index] == right)
-            if not depth:
-                return index + 1
-        return len(code)
-
-    for match in re.finditer(r"\b(?:if|switch|for|while)\s*\(|\belse\b|#\s*if", code):
-        if match[0].startswith("#"):
-            yield match.start(), len(code)
-            return
-        at = closing(match.end() - 1, "(", ")") if match[0].endswith("(") else match.end()
-        while at < len(code) and code[at].isspace():
-            at += 1
-        if code[at : at + 1] == "{":
-            end = closing(at, "{", "}")
-        else:
-            end = code.find(";", at)
-            if end < 0:
-                end = len(code)
-        yield at, end
-
-
-def _body_end(code, start):
-    depth = 1
-    for n in range(start, len(code)):
-        depth += (code[n] == "{") - (code[n] == "}")
-        if not depth:
-            return n
-    return len(code)
-
-
-def sdk_values(p, blocks, put, issue, overrides, symbols):
-    """Read ordered calls in an initializer. Never cross function boundaries."""
-    sequence = []
-    params = overrides.get("params", {})
-    if not isinstance(params, dict) or any(
-        not re.fullmatch(r"[a-zA-Z_]\w*", k) or type(v) not in (int, bool) or not -(1 << 63) <= v < 1 << 64
-        for k, v in params.items()
-    ):
-        raise ValueError("params must map identifiers to integers or booleans")
-    unknown = {}
-    initialized = False
-    bypass = 0
-    for start, code in sdk_blocks(p, blocks):
-        conditional = list(_conditional_ranges(code))
-        names = {**symbols, **p.meta["publicSymbols"]}
-        env = {
-            **names,
-            **{p.name + "_" + k: v for k, v in names.items()},
-            **{p.name + "_offset_" + k: v for k, v in p.meta["publicLabels"].items()},
-        }
-        origin = max(p.meta["origin"], 0)
-        base = re.search(rf"\b{p.name}_program_get_default_config\s*\(\s*(\w+)\s*\)", code)
-        offset = base[1] if base else None
-        functions = []
-        for m in re.finditer(r"\b(?!(?:if|for|switch|while)\b)\w+\s*\(([^;{}()]*)\)\s*\{", code):
-            functions.append((m.end(), _body_end(code, m.end()), m[1]))
-        owners = [
-            (lo, hi, args) for lo, hi, args in functions if re.search(r"\bpio_sm_init\s*\(", code[lo:hi])
-        ]
-        if len(owners) > 1:
-            issue("sdk", start, "Multiple SDK initializers require review")
-            continue
-        lo, hi, signature = owners[0] if owners else (0, len(code), "")
-        formals = {arg.split()[-1].lstrip("*"): arg.split()[0] for arg in signature.split(",") if arg.strip()}
-        aliases = {}
-        # Declarations that depend on the loader's offset can also be
-        # evaluated in the relocated address space, only for entry and JMP.
-        relocated = {offset: origin} if offset and offset.isidentifier() else {}
-        active = enabled = stopped = False
-        target = None
-        last = None
-        bindings = set()
-        prior_targets, config_objects = set(), set()
-
-        def identity(arg):
-            return aliases.get(arg, arg)
-
-        def stop(message):
-            nonlocal stopped
-            issue("sdk", line, message)
-            stopped = True
-
-        def dependencies(expr):
-            # Unmodeled local arithmetic (often a floating divider) can
-            # hide formal arguments. Report their names without folding it.
-            names = set()
-            for token in cexpr.TOKEN.findall(expr):
-                item = env.get(token)
-                if isinstance(item, cexpr.Unknown):
-                    names.update(item.names)
-            return names
-
-        def value(arg, key, *, address=False):
-            if cond:
-                return None
-            if arg in ("PIO_FIFO_JOIN_NONE", "PIO_FIFO_JOIN_RX", "PIO_FIFO_JOIN_TX") or re.fullmatch(
-                r"\d+\.\d*[fF]?", arg
-            ):
-                return literal(arg)
-            local = env.copy()
-            if address:
-                local.update(relocated)
-            try:
-                return int(cexpr.integer(arg, local))
-            except cexpr.Unknown as e:
-                names = e.names | dependencies(arg)
-                unknown.setdefault(key, set()).update(names & formals.keys() if signature else names)
-            except (ValueError, ArithmeticError, RecursionError, IndexError):
-                pass
-            return None
-
-        # Keep direct hardware accesses and host helpers visible even outside init.
-        for m in re.finditer(
-            r"\b(input_sync_bypass|instr_mem|execctrl|shiftctrl|pinctrl|gpio_set_(?:oe|in)over|pio_encode_jmp)\b",
-            code,
-        ):
-            line = start + code.count("\n", 0, m.start())
-            if m[0] == "input_sync_bypass":
-                if not (lo <= m.start() < hi and re.match(r"\s*\|?=(?!=)", code[m.end() :])):
-                    bypass = (1 << 30) - 1
-            elif m[0] != "pio_encode_jmp" or not lo <= m.start() < hi:
-                issue("sdk", line, f"Review host operation {m[0]} before porting")
-
-        events = re.compile(
-            r"#[ \t]*define[ \t]+(?P<macro>\w+)[ \t]+(?P<definition>[^\n]+)"
-            r"|\b(?P<raw>input_sync_bypass)\s*(?P<op>\|?=)(?![=])\s*(?P<bits>[^;{}]+);"
-            r"|\b(?P<const>const\s+)?(?P<type>uint(?:8_t|16_t|32_t|64_t)?|int(?:8_t|16_t|32_t|64_t)?|bool|PIO|unsigned(?:\s+int)?)\s+(?P<var>\w+)\s*=\s*(?P<expr>[^;{}]+);"
-            r"|(?:(?:\+\+|--)\s*(?P<pre>\w+)|\b(?P<post>\w+)\s*(?:\+\+|--|(?:<<|>>|[-+*/|&^%])=))"
-            r"|\b(?P<assign>\w+)\s*=(?!=)\s*(?P<rhs>[^;{}]+);"
-            r"|\b(?P<call>(?!(?:if|switch|while|for)\b)\w+)\s*\((?P<args>[^;{}]*)\)\s*;"
-        )
-        # If a setup operation is hidden inside a larger expression or
-        # outside the selected initializer, do not silently skip its effects.
-        calls = {
-            m.start()
-            for m in re.finditer(
-                r"\b(?:pio_sm_init|pio_sm_exec\w*|sm_config_set_\w+|gpio_set_outover|pio_set_input_sync_bypass\w*)\s*\(",
-                code,
-            )
-        }
-        bound = False
-        for m in events.finditer(code):
-            if m.start() >= hi:
-                break
-            if m.start() < lo and (
-                not (m["macro"] or m["const"]) or any(a <= m.start() < b for a, b, _ in functions)
-            ):
-                continue
-            if m.start() >= lo and not bound:
-                for name, typ in formals.items():
-                    v = params.get(name, cexpr.Unknown(name))
-                    if name in params and typ in cexpr.TYPES:
-                        v = cexpr.Number(int(bool(v)) if typ == "bool" else v, *cexpr.TYPES[typ])
-                    env[name] = v
-                if not signature:
-                    env.update(params)
-                bound = True
-            line = start + code.count("\n", 0, m.start())
-            cond = any(a <= m.start() < b for a, b in conditional)
-            if active and not enabled and not stopped and last is not None and code[last : m.start()].strip():
-                stop("Unmodeled statement interrupts startup")
-            last = m.end()
-            if changed := m["pre"] or m["post"]:
-                env[changed] = cexpr.Unknown(changed)
-                relocated.pop(changed, None)
-                # Invalidate the modified binding. A loop counter initialized
-                # from a pin number need not be a PIO or SM identifier.
-                aliases[changed] = f"modified({changed})"
-                if active:
-                    stop("Mutation of a startup value or alias")
-                continue
-            if m["raw"]:
-                data = value(m["bits"], "sync_mask")
-                if data is None:
-                    bypass = (1 << 30) - 1
-                else:
-                    bypass = data | (bypass if m["op"] == "|=" else 0)
-                if active:
-                    stop("Direct synchronizer access after initialization")
-                continue
-            var = m["macro"] or m["var"] or m["assign"]
-            if var:
-                expr = (m["definition"] or m["expr"] or m["rhs"] or "").strip()
-                if active and not enabled and ("(" in expr and re.search(r"\b\w+\s*\(", expr) or m["assign"]):
-                    stop("Unmodeled assignment interrupts startup")
-                if m["assign"]:
-                    selected = re.fullmatch(
-                        r"(\w+)\s*\?\s*(\w+)_program_get_default_config\([^()]*\)\s*:\s*(\w+)_program_get_default_config\([^()]*\)",
-                        expr,
-                    )
-                    if selected and selected[1] in params and p.name in selected.groups()[1:]:
-                        if selected[2 if params[selected[1]] else 3] != p.name:
-                            stop("Parameter selects a different PIO program")
-                if m["assign"] or var in bindings or cond:
-                    env[var] = cexpr.Unknown(*(dependencies(expr) or {var}))
-                    relocated.pop(var, None)
-                    if var in aliases or var in aliases.values():
-                        stop("Reassigned PIO or SM alias")
-                    aliases.pop(var, None)
-                    if target and var in target:
-                        stop("PIO or SM binding changed")
-                    continue
-                bindings.add(var)
-                if expr.isidentifier():
-                    aliases[var] = identity(expr)
-                if m["macro"]:
-                    env[var] = cexpr.Macro(expr)
-                elif m["const"]:
-                    for dest, scope in ((env, env), (relocated, env | relocated)):
-                        try:
-                            val = cexpr.integer(expr, scope)
-                            cast = m["type"].replace("unsigned int", "unsigned")
-                            if cast in cexpr.TYPES:
-                                val = cexpr.Number(
-                                    int(bool(val)) if cast == "bool" else val, *cexpr.TYPES[cast]
-                                )
-                            dest[var] = val
-                        except cexpr.Unknown as e:
-                            dest[var] = e
-                        except (ValueError, ArithmeticError, RecursionError, IndexError):
-                            dest[var] = cexpr.Unknown(var)
-                else:
-                    env[var] = cexpr.Unknown(*(dependencies(expr) or {var}))
-                continue
-            call = m["call"]
-            calls.discard(m.start())
-            if call == "pio_sm_set_enabled" and not active:
-                stop("Enable before initializer")
-                continue
-            args = cexpr.arguments(m["args"])
-            name = call.removeprefix("sm_config_set_")
-            if call == "pio_sm_init":
-                if initialized or len(args) != 4:
-                    stop("Second or malformed initializer")
-                    continue
-                initialized = active = True
-                target = tuple(map(identity, args[:2]))
-                if (
-                    cond
-                    or any(not re.fullmatch(r"\w+", x) for x in target)
-                    or any(pair != target for pair in prior_targets)
-                ):
-                    stop("Conditional or inconsistent PIO/SM initializer")
-                if config_objects and config_objects != {identity(args[3])}:
-                    stop("SM configuration object differs from initializer")
-                entry = value(args[2], "entry", address=True)
-                put("entry", None if entry is None else entry - origin, line)
-                continue
-            if active and not enabled and call == "pio_sm_set_enabled":
-                if (
-                    len(args) != 3
-                    or tuple(map(identity, args[:2])) != target
-                    or value(args[2], "enable") != 1
-                ):
-                    stop("Unresolved enable target or state")
-                enabled = True
-                continue
-            if call in ("pio_sm_exec", "pio_sm_put", "pio_sm_put_blocking"):
-                if (
-                    not active
-                    or enabled
-                    or stopped
-                    or cond
-                    or len(args) != 3
-                    or tuple(map(identity, args[:2])) != target
-                ):
-                    stop("Unsafe or mismatched startup call " + call)
-                    continue
-                is_put = call.startswith("pio_sm_put")
-                val = value(
-                    args[2],
-                    "startup",
-                    address=not is_put and ("pio_encode_jmp" in args[2] or "pio_encode_" not in args[2]),
-                )
-                if val is not None and not is_put and val >= 0x2000 and "pio_encode_" not in args[2]:
-                    # Raw non-branch words must be known independent of placement.
-                    val = value(args[2], "startup")
-                if val is None or not is_put and val not in range(65536):
-                    stop("Unknown or invalid startup operand in " + call)
-                    continue
-                sequence.append((line, "put" if is_put else "exec", val & 0xFFFFFFFF))
-                continue
-            if (
-                active
-                and not enabled
-                and call != "gpio_set_outover"
-                and not call.startswith("pio_set_input_sync_bypass")
-            ):
-                stop("Unmodeled startup call " + call)
-                continue
-            if enabled and call.startswith(
-                ("pio_sm_", "sm_config_set_", "gpio_set_outover", "pio_set_input_sync")
-            ):
-                stop("Configuration after enable requires review")
-                continue
-            if call.startswith("sm_config_set_"):
-                config_objects.add(identity(args[0]))
-                if name in SETTERS and len(args) == len(SETTERS[name]) + 1:
-                    for key, arg in zip(SETTERS[name], args[1:]):
-                        val = value(arg, key)
-                        if key in BOOLEAN and val in (0, 1):
-                            val = bool(val)
-                        put(key, val, line)
-                elif name in ("clkdiv_int_frac", "clkdiv_int_frac8") and len(args) == 3:
-                    i, f = (value(a, "clkdiv") for a in args[1:])
-                    put("clkdiv", None if None in (i, f) else (i or 65536) + f / 256, line)
-                else:
-                    issue("sdk", line, f"Review unhandled SDK setting {name}")
-            elif call == "pio_sm_set_consecutive_pindirs" and len(args) == 5:
-                prior_targets.add(tuple(map(identity, args[:2])))
-                pin, count, high = (value(a, "initial_dirs") for a in args[2:])
-                if (
-                    type(pin) is int
-                    and type(count) is int
-                    and high in (0, 1)
-                    and 0 <= pin <= 30
-                    and 0 <= count <= 30 - pin
-                ):
-                    mask = ((1 << count) - 1) << pin
-                    put("initial_dirs", (mask, mask if high else 0), line)
-                elif high != 0:
-                    put("initial_dirs", None, line)
-            elif re.fullmatch(r"pio_sm_set_(?:pins|pindirs)_with_mask(?:64)?", call) and len(args) == 4:
-                prior_targets.add(tuple(map(identity, args[:2])))
-                key = "initial_dirs" if "pindirs" in call else "initial_pins"
-                data, mask = (value(a, key) for a in args[2:])
-                put(key, (mask, mask & data) if type(data) is int and type(mask) is int else None, line)
-            elif call == "gpio_set_outover" and len(args) == 2:
-                pin, mode = (value(a, "output_invert") for a in args)
-                if pin not in range(30) or mode not in (0, 1):
-                    put("output_invert", None, line)
-                else:
-                    put("output_invert", (1 << pin, mode << pin), line)
-            elif call.startswith("pio_set_input_sync_bypass"):
-                if "with_mask" in call and len(args) == 3:
-                    data, mask = (value(a, "sync_mask") for a in args[1:])
-                    if mask is None:
-                        bypass = (1 << 30) - 1
-                    else:
-                        bypass = (bypass & ~mask) | (mask if data is None else data & mask)
-                else:
-                    bypass = (1 << 30) - 1
-            elif call.startswith(("pio_sm_exec", "pio_sm_set_")):
-                issue("sdk", line, f"Review host operation {call} before porting")
-        for pos in sorted(calls):
-            issue(
-                "sdk",
-                start + code.count("\n", 0, pos),
-                "Setup call outside a recognized straight-line statement",
-            )
-        if active and not enabled and last and code[last:hi].strip():
-            stop("Unmodeled trailing statement in startup")
-    return sequence, bypass, unknown
-
-
-def configure(p, blocks, overrides, issue, symbols):
+def configure(p, blocks, overrides, issue, symbols, report, assign):
     c = DEFAULT.copy()
     lines = {}
     meta = p.meta
@@ -471,16 +81,8 @@ def configure(p, blocks, overrides, issue, symbols):
         raise ValueError("expected a JSON object of configuration fields")
 
     def put(k, v, line):
-        if isinstance(v, tuple):
-            mask, data = v
-            v = None if c.get(k) is None else (c[k] & ~mask) | data
-        # Conflicting SDK branches are runtime-dependent.
-        elif k in seen and v != c.get(k):
-            v = None
         c[k], lines[k] = v, line
-        seen.add(k)
 
-    seen = set()
     for group, flag, threshold in (
         ("in", "autopush", "push_threshold"),
         ("out", "autopull", "pull_threshold"),
@@ -500,16 +102,36 @@ def configure(p, blocks, overrides, issue, symbols):
     div = meta["clockDiv"]
     if div:
         put("clkdiv", div["int"] + div["frac"] / 256, p.locations[".clock_div"])
-    seen.clear()
-    sequence, bypass, unknown = sdk_values(p, blocks, put, issue, overrides, symbols)
+    found, sequence, bypass, unknown = reader.read(
+        blocks, p, overrides, symbols, SETTERS, report, issue, assign
+    )
+    sources = report["field_sources"]
+    for key, line in lines.items():
+        sources.setdefault(key, dict(file=blocks.source, line=line))
+    for key, val in found.items():
+        if key != "startup":
+            put(key, val, sources[key]["line"])
+    for key in (
+        "autopull",
+        "autopush",
+        "in_right",
+        "out_right",
+        "pull_threshold",
+        "push_threshold",
+        "fifo_join",
+        "clkdiv",
+    ):
+        if "defaults" in sources:
+            sources.setdefault(key, sources["defaults"])
     c["sync_bypass"] = bool(bypass)
     for key, value in overrides.items():
-        if key == "params":
+        if key in ("params", "init", "ignore_calls"):
             continue
         if key not in DEFAULT.keys() | RANGES.keys() | RATE:
             raise ValueError(f"unknown configuration field {key}")
         if value is None:
             raise ValueError(f"null override for {key}")
+        sources.pop(key, None)
         c[key] = value
         lines[key] = p.line
     for key, v in c.items():
@@ -539,7 +161,9 @@ def configure(p, blocks, overrides, issue, symbols):
         c["sync_mask"] = (1 << 30) - 1 if c["sync_bypass"] else 0
     else:
         c["sync_mask"] = bypass & ((1 << 30) - 1)
-    windows, deferred, tx = startup.execute(p, sequence, c, overrides, issue)
+    windows, deferred, tx = startup.execute(p, sequence, c, overrides, issue, sources, unknown)
+    if "clkdiv" in sources and "sm_hz" not in overrides and c.get("clk_sys_hz") and c.get("clkdiv"):
+        sources["sm_hz"] = sources["clkdiv"]
     if c.get("initial_osr") is None:
         c.pop("initial_osr", None)
     missing_params = sorted(
@@ -549,7 +173,21 @@ def configure(p, blocks, overrides, issue, symbols):
             if key not in overrides
             and not (key == "clkdiv" and "sm_hz" in overrides)
             and not (key == "sync_mask" and "sync_bypass" in overrides)
-            and (c.get(key) is None or key in ("sync_mask", "startup", "enable"))
+            and (
+                c.get(key) is None
+                or key
+                in (
+                    "sync_mask",
+                    "startup",
+                    "enable",
+                    "guard",
+                    "wrap",
+                    "wrap_target",
+                    "side_opt",
+                    "side_size",
+                    "side_dirs",
+                )
+            )
             for name in names
         }
     )
