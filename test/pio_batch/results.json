@@ -1,0 +1,1870 @@
+[
+ {
+  "id": 1,
+  "repo": "arduino-pico",
+  "program": "ccount",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "sdk"
+   ],
+   "first": "Setup call outside a recognized straight-line statement",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "sdk"
+   ],
+   "first": "Setup call outside a recognized straight-line statement",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "unchanged",
+   "conditions": [],
+   "reasons": [],
+   "first": null,
+   "words": 2,
+   "missing": []
+  }
+ },
+ {
+  "id": 2,
+  "repo": "arduino-pico",
+  "program": "tone2",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing"
+   ],
+   "first": "Unresolved configuration field initial_dirs",
+   "words": null,
+   "missing": [
+    "pin"
+   ]
+  },
+  "settings": {
+   "verdict": "unchanged",
+   "conditions": [],
+   "reasons": [],
+   "first": null,
+   "words": 6,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "unchanged",
+   "conditions": [],
+   "reasons": [],
+   "first": null,
+   "words": 6,
+   "missing": []
+  }
+ },
+ {
+  "id": 3,
+  "repo": "arduino-pico",
+  "program": "pio_i2s_mclk",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing",
+    "sdk"
+   ],
+   "first": "Setup call outside a recognized straight-line statement",
+   "words": null,
+   "missing": [
+    "MCLK_pin"
+   ]
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "sdk"
+   ],
+   "first": "Setup call outside a recognized straight-line statement",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "unchanged",
+   "conditions": [],
+   "reasons": [],
+   "first": null,
+   "words": 2,
+   "missing": []
+  }
+ },
+ {
+  "id": 4,
+  "repo": "arduino-pico",
+  "program": "pio_i2s_out_slave_16",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing",
+    "sdk"
+   ],
+   "first": "Setup call outside a recognized straight-line statement",
+   "words": null,
+   "missing": [
+    "MCLK_pin"
+   ]
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing",
+    "nonblocking",
+    "sdk"
+   ],
+   "first": "Setup call outside a recognized straight-line statement",
+   "words": null,
+   "missing": [
+    "MCLK_pin"
+   ]
+  },
+  "no_c": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "nonblocking"
+   ],
+   "first": "Nonblocking FIFO operation may substitute X or lose a word",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 5,
+  "repo": "arduino-pico",
+  "program": "servo",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing"
+   ],
+   "first": "Unresolved configuration field initial_dirs",
+   "words": null,
+   "missing": [
+    "pin"
+   ]
+  },
+  "settings": {
+   "verdict": "unchanged",
+   "conditions": [],
+   "reasons": [],
+   "first": null,
+   "words": 8,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "unchanged",
+   "conditions": [],
+   "reasons": [],
+   "first": null,
+   "words": 8,
+   "missing": []
+  }
+ },
+ {
+  "id": 6,
+  "repo": "can2040",
+  "program": "can2040",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "missing"
+   ],
+   "first": "IRQ 0 requires another SM or may be shared",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm"
+   ],
+   "first": "IRQ 0 requires another SM or may be shared",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm"
+   ],
+   "first": "IRQ 0 requires another SM or may be shared",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 7,
+  "repo": "debugprobe",
+  "program": "autobaud",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing"
+   ],
+   "first": "Unresolved configuration field in_base",
+   "words": null,
+   "missing": [
+    "div",
+    "rx_pin"
+   ]
+  },
+  "settings": {
+   "verdict": "unchanged",
+   "conditions": [],
+   "reasons": [],
+   "first": null,
+   "words": 8,
+   "missing": [
+    "div"
+   ]
+  },
+  "no_c": {
+   "verdict": "unchanged",
+   "conditions": [],
+   "reasons": [],
+   "first": null,
+   "words": 8,
+   "missing": []
+  }
+ },
+ {
+  "id": 8,
+  "repo": "debugprobe",
+  "program": "probe",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing",
+    "pc_range"
+   ],
+   "first": "Unresolved configuration field autopull",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing",
+    "pc_range"
+   ],
+   "first": "Unresolved configuration field pull_threshold",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "pc_range"
+   ],
+   "first": "Computed PC may set bit 5 or leave loaded memory",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 9,
+  "repo": "joybus-pio",
+  "program": "joybus",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing",
+    "sdk"
+   ],
+   "first": "Multiple SDK initializers require review",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "sdk"
+   ],
+   "first": "Multiple SDK initializers require review",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "unchanged",
+   "conditions": [],
+   "reasons": [],
+   "first": null,
+   "words": 23,
+   "missing": []
+  }
+ },
+ {
+  "id": 10,
+  "repo": "logicanalyzer",
+  "program": "COMPLEX_CAPTURE",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "input_width",
+    "missing",
+    "sdk"
+   ],
+   "first": "Multiple SDK initializers require review",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "input_width",
+    "sdk"
+   ],
+   "first": "Multiple SDK initializers require review",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "input_width"
+   ],
+   "first": "IRQ 0 requires another SM or may be shared",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 11,
+  "repo": "logicanalyzer",
+  "program": "FAST_CAPTURE",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "input_width",
+    "missing",
+    "sdk"
+   ],
+   "first": "Multiple SDK initializers require review",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "input_width",
+    "sdk"
+   ],
+   "first": "Multiple SDK initializers require review",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "input_width"
+   ],
+   "first": "IRQ 0 requires another SM or may be shared",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 12,
+  "repo": "logicanalyzer",
+  "program": "POSITIVE_CAPTURE",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "input_width",
+    "missing",
+    "sdk"
+   ],
+   "first": "Multiple SDK initializers require review",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "input_width",
+    "sdk"
+   ],
+   "first": "Multiple SDK initializers require review",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "input_width"
+   ],
+   "first": "IRQ 0 requires another SM or may be shared",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 13,
+  "repo": "logicanalyzer",
+  "program": "POSITIVE_CAPTURE_MEASUREBURSTS",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "input_width",
+    "missing",
+    "sdk"
+   ],
+   "first": "Multiple SDK initializers require review",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "input_width",
+    "sdk"
+   ],
+   "first": "Multiple SDK initializers require review",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "input_width"
+   ],
+   "first": "IRQ 0 requires another SM or may be shared",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 14,
+  "repo": "logicanalyzer",
+  "program": "BLAST_CAPTURE",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "input_width",
+    "missing"
+   ],
+   "first": "Reading 32 GPIO bits requires review of bits above six",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "input_width"
+   ],
+   "first": "Reading 32 GPIO bits requires review of bits above six",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "input_width"
+   ],
+   "first": "Reading 32 GPIO bits requires review of bits above six",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 15,
+  "repo": "microphone-library-for-pico",
+  "program": "pdm_microphone_data",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing",
+    "nonblocking"
+   ],
+   "first": "Unresolved configuration field in_base",
+   "words": null,
+   "missing": [
+    "clk_div",
+    "clk_pin",
+    "data_pin"
+   ]
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "nonblocking"
+   ],
+   "first": "Nonblocking FIFO operation may substitute X or lose a word",
+   "words": null,
+   "missing": [
+    "clk_div"
+   ]
+  },
+  "no_c": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "nonblocking"
+   ],
+   "first": "Nonblocking FIFO operation may substitute X or lose a word",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 16,
+  "repo": "no-OS-FatFS-SD-SDIO-SPI-RPi-Pico",
+  "program": "sdio_cmd_clk",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing",
+    "status"
+   ],
+   "first": "Missing in_base",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "osr_overwrite",
+    "status",
+    "sync"
+   ],
+   "first": "MOV OSR may discard a prefetched TX word",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "osr_overwrite",
+    "status",
+    "sync"
+   ],
+   "first": "MOV OSR may discard a prefetched TX word",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 17,
+  "repo": "no-OS-FatFS-SD-SDIO-SPI-RPi-Pico",
+  "program": "sdio_data_rx",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing"
+   ],
+   "first": "Missing in_base",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "sync",
+    "unused_refill",
+    "wrap_gpio"
+   ],
+   "first": "Background TX refill has no reachable consumer",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "sync",
+    "unused_refill",
+    "wrap_gpio"
+   ],
+   "first": "Background TX refill has no reachable consumer",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 18,
+  "repo": "no-OS-FatFS-SD-SDIO-SPI-RPi-Pico",
+  "program": "sdio_data_tx",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing"
+   ],
+   "first": "Missing in_base",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "sync",
+    "unused_refill",
+    "wrap_gpio"
+   ],
+   "first": "Background TX refill has no reachable consumer",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "sync",
+    "unused_refill",
+    "wrap_gpio"
+   ],
+   "first": "Background TX refill has no reachable consumer",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 19,
+  "repo": "pico-dirtyJtag",
+  "program": "djtag_tdo",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing",
+    "sdk",
+    "sync"
+   ],
+   "first": "Review unhandled SDK setting in_pin_count",
+   "words": null,
+   "missing": [
+    "clkdiv",
+    "pin_tck",
+    "pin_tdi",
+    "pin_tdo"
+   ]
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "sdk"
+   ],
+   "first": "Review unhandled SDK setting in_pin_count",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "converted",
+   "conditions": [
+    "input_timing",
+    "tx_service"
+   ],
+   "reasons": [],
+   "first": null,
+   "words": 7,
+   "missing": []
+  }
+ },
+ {
+  "id": 20,
+  "repo": "Pico-DMX",
+  "program": "DmxInput",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing"
+   ],
+   "first": "Missing in_base",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "unchanged",
+   "conditions": [
+    "rx_service"
+   ],
+   "reasons": [],
+   "first": null,
+   "words": 11,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "unchanged",
+   "conditions": [
+    "rx_service"
+   ],
+   "reasons": [],
+   "first": null,
+   "words": 11,
+   "missing": []
+  }
+ },
+ {
+  "id": 21,
+  "repo": "Pico-DMX",
+  "program": "DmxOutput",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing"
+   ],
+   "first": "Missing out_base",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "unchanged",
+   "conditions": [],
+   "reasons": [],
+   "first": null,
+   "words": 7,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "unchanged",
+   "conditions": [],
+   "reasons": [],
+   "first": null,
+   "words": 7,
+   "missing": []
+  }
+ },
+ {
+  "id": 22,
+  "repo": "pico-extras",
+  "program": "video_24mhz_composable_default",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "missing",
+    "pc_range"
+   ],
+   "first": "Computed PC may set bit 5 or leave loaded memory",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "cannot_run",
+   "conditions": [],
+   "reasons": [
+    "capacity",
+    "cross_sm",
+    "output_width",
+    "pc_range"
+   ],
+   "first": "Computed PC may set bit 5 or leave loaded memory",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "cannot_run",
+   "conditions": [],
+   "reasons": [
+    "capacity",
+    "cross_sm",
+    "output_width",
+    "pc_range"
+   ],
+   "first": "Computed PC may set bit 5 or leave loaded memory",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 23,
+  "repo": "pico-extras",
+  "program": "video_24mhz_composable_raw1p_2cycle",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "missing",
+    "pc_range"
+   ],
+   "first": "Computed PC may set bit 5 or leave loaded memory",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "cannot_run",
+   "conditions": [],
+   "reasons": [
+    "capacity",
+    "cross_sm",
+    "output_width",
+    "pc_range"
+   ],
+   "first": "Computed PC may set bit 5 or leave loaded memory",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "cannot_run",
+   "conditions": [],
+   "reasons": [
+    "capacity",
+    "cross_sm",
+    "output_width",
+    "pc_range"
+   ],
+   "first": "Computed PC may set bit 5 or leave loaded memory",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 24,
+  "repo": "pico-extras",
+  "program": "pwm_one_bit_dither",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing"
+   ],
+   "first": "Missing out_base",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "unchanged",
+   "conditions": [],
+   "reasons": [],
+   "first": null,
+   "words": 10,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "unchanged",
+   "conditions": [],
+   "reasons": [],
+   "first": null,
+   "words": 10,
+   "missing": []
+  }
+ },
+ {
+  "id": 25,
+  "repo": "pico-extras",
+  "program": "video_htiming_states",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing"
+   ],
+   "first": "Missing side_base",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm"
+   ],
+   "first": "IRQ 4 requires another SM or may be shared",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm"
+   ],
+   "first": "IRQ 4 requires another SM or may be shared",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 26,
+  "repo": "pico-extras",
+  "program": "sd_cmd_or_dat",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "exec_data",
+    "missing"
+   ],
+   "first": "IRQ 7 requires another SM or may be shared",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "exec_data"
+   ],
+   "first": "IRQ 7 requires another SM or may be shared",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "exec_data"
+   ],
+   "first": "IRQ 7 requires another SM or may be shared",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 27,
+  "repo": "Pico-PIO-USB",
+  "program": "usb_edge_detector",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "missing",
+    "sdk"
+   ],
+   "first": "Multiple SDK initializers require review",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "cannot_run",
+   "conditions": [],
+   "reasons": [
+    "clock_limit",
+    "cross_sm",
+    "sdk"
+   ],
+   "first": "Multiple SDK initializers require review",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "cannot_run",
+   "conditions": [],
+   "reasons": [
+    "clock_limit",
+    "cross_sm"
+   ],
+   "first": "SM clock exceeds 50 MHz",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 28,
+  "repo": "Pico-PIO-USB",
+  "program": "usb_nrzi_decoder",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "missing",
+    "sdk",
+    "target"
+   ],
+   "first": "Multiple SDK initializers require review",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "cannot_run",
+   "conditions": [],
+   "reasons": [
+    "clock_limit",
+    "cross_sm",
+    "sdk",
+    "target"
+   ],
+   "first": "Multiple SDK initializers require review",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "cannot_run",
+   "conditions": [],
+   "reasons": [
+    "clock_limit",
+    "cross_sm",
+    "target"
+   ],
+   "first": "SM clock exceeds 50 MHz",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 29,
+  "repo": "Pico-PIO-USB",
+  "program": "usb_tx_dpdm",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "missing",
+    "sdk",
+    "side_width"
+   ],
+   "first": "Multiple SDK initializers require review",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "rate",
+    "sdk",
+    "side_width"
+   ],
+   "first": "Multiple SDK initializers require review",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "rate",
+    "side_width"
+   ],
+   "first": "Divider error +41666.667 ppm exceeds tolerance",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 30,
+  "repo": "pico-rmii-ethernet",
+  "program": "rmii_ethernet_phy_rx_data",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing"
+   ],
+   "first": "Unresolved configuration field in_base",
+   "words": null,
+   "missing": [
+    "pin"
+   ]
+  },
+  "settings": {
+   "verdict": "unchanged",
+   "conditions": [
+    "rx_service"
+   ],
+   "reasons": [],
+   "first": null,
+   "words": 7,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "unchanged",
+   "conditions": [
+    "rx_service"
+   ],
+   "reasons": [],
+   "first": null,
+   "words": 7,
+   "missing": []
+  }
+ },
+ {
+  "id": 31,
+  "repo": "pico-rmii-ethernet",
+  "program": "rmii_ethernet_phy_tx_data",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing"
+   ],
+   "first": "Unresolved configuration field initial_dirs",
+   "words": null,
+   "missing": [
+    "pin"
+   ]
+  },
+  "settings": {
+   "verdict": "unchanged",
+   "conditions": [
+    "tx_service"
+   ],
+   "reasons": [],
+   "first": null,
+   "words": 1,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "unchanged",
+   "conditions": [
+    "tx_service"
+   ],
+   "reasons": [],
+   "first": null,
+   "words": 1,
+   "missing": []
+  }
+ },
+ {
+  "id": 32,
+  "repo": "PicoDVI",
+  "program": "dvi_serialiser",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing",
+    "sdk",
+    "side_width"
+   ],
+   "first": "Unresolved enable target or state",
+   "words": null,
+   "missing": [
+    "data_pins",
+    "debug"
+   ]
+  },
+  "settings": {
+   "verdict": "cannot_run",
+   "conditions": [],
+   "reasons": [
+    "clock_limit",
+    "missing",
+    "sdk",
+    "side_width"
+   ],
+   "first": "Unresolved enable target or state",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "cannot_run",
+   "conditions": [],
+   "reasons": [
+    "clock_limit",
+    "side_width"
+   ],
+   "first": "SM clock exceeds 50 MHz",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 33,
+  "repo": "PicoDVI",
+  "program": "tmds_encode_1bpp",
+  "alone": {
+   "verdict": "unchanged",
+   "conditions": [
+    "tx_service"
+   ],
+   "reasons": [],
+   "first": null,
+   "words": 10,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "unchanged",
+   "conditions": [
+    "tx_service"
+   ],
+   "reasons": [],
+   "first": null,
+   "words": 10,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "unchanged",
+   "conditions": [
+    "tx_service"
+   ],
+   "reasons": [],
+   "first": null,
+   "words": 10,
+   "missing": []
+  }
+ },
+ {
+  "id": 34,
+  "repo": "PicoVGA",
+  "program": "blacklayer",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "missing"
+   ],
+   "first": "IRQ 4 requires another SM or may be shared",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm"
+   ],
+   "first": "IRQ 4 requires another SM or may be shared",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm"
+   ],
+   "first": "IRQ 4 requires another SM or may be shared",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 35,
+  "repo": "PicoVGA",
+  "program": "keylayer",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "missing"
+   ],
+   "first": "IRQ 4 requires another SM or may be shared",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm"
+   ],
+   "first": "IRQ 4 requires another SM or may be shared",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm"
+   ],
+   "first": "IRQ 4 requires another SM or may be shared",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 36,
+  "repo": "PicoVGA",
+  "program": "monolayer",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "missing"
+   ],
+   "first": "IRQ 4 requires another SM or may be shared",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm"
+   ],
+   "first": "IRQ 4 requires another SM or may be shared",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm"
+   ],
+   "first": "IRQ 4 requires another SM or may be shared",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 37,
+  "repo": "PicoVGA",
+  "program": "rlelayer",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "missing",
+    "pc_range"
+   ],
+   "first": "Computed PC may set bit 5 or leave loaded memory",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "pc_range"
+   ],
+   "first": "Computed PC may set bit 5 or leave loaded memory",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "pc_range"
+   ],
+   "first": "Computed PC may set bit 5 or leave loaded memory",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 38,
+  "repo": "PicoVGA",
+  "program": "vga",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "missing",
+    "pc_range"
+   ],
+   "first": "Computed PC may set bit 5 or leave loaded memory",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "pc_range"
+   ],
+   "first": "Computed PC may set bit 5 or leave loaded memory",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "pc_range"
+   ],
+   "first": "Computed PC may set bit 5 or leave loaded memory",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 39,
+  "repo": "PicoVGA",
+  "program": "whitelayer",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm",
+    "missing"
+   ],
+   "first": "IRQ 4 requires another SM or may be shared",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm"
+   ],
+   "first": "IRQ 4 requires another SM or may be shared",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "cross_sm"
+   ],
+   "first": "IRQ 4 requires another SM or may be shared",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 40,
+  "repo": "pimoroni-pico",
+  "program": "encoder",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing"
+   ],
+   "first": "Missing in_base",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "nonblocking"
+   ],
+   "first": "Nonblocking FIFO operation may substitute X or lose a word",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "nonblocking"
+   ],
+   "first": "Nonblocking FIFO operation may substitute X or lose a word",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 41,
+  "repo": "pimoroni-pico",
+  "program": "hub75_row",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing",
+    "sdk",
+    "side_width",
+    "startup"
+   ],
+   "first": "Unknown or invalid startup operand in pio_sm_put",
+   "words": null,
+   "missing": [
+    "latch_base_pin",
+    "latch_cycles",
+    "n_row_pins",
+    "row_base_pin"
+   ]
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "side_width",
+    "startup"
+   ],
+   "first": "Pre-enable OUT may stall for autopull",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "side_width"
+   ],
+   "first": "Side-set bit 1: OUT can only clear a side bit",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 42,
+  "repo": "pimoroni-pico",
+  "program": "pwm_cluster",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing"
+   ],
+   "first": "Missing out_base",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "converted",
+   "conditions": [
+    "tx_service"
+   ],
+   "reasons": [],
+   "first": null,
+   "words": 6,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "converted",
+   "conditions": [
+    "tx_service"
+   ],
+   "reasons": [],
+   "first": null,
+   "words": 6,
+   "missing": []
+  }
+ },
+ {
+  "id": 43,
+  "repo": "pimoroni-pico",
+  "program": "st7789_parallel",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing"
+   ],
+   "first": "Missing out_base",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "unchanged",
+   "conditions": [
+    "tx_service"
+   ],
+   "reasons": [],
+   "first": null,
+   "words": 2,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "unchanged",
+   "conditions": [
+    "tx_service"
+   ],
+   "reasons": [],
+   "first": null,
+   "words": 2,
+   "missing": []
+  }
+ },
+ {
+  "id": 44,
+  "repo": "pimoroni-pico",
+  "program": "cosmic_unicorn",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing"
+   ],
+   "first": "Missing out_base",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "unchanged",
+   "conditions": [
+    "tx_service"
+   ],
+   "reasons": [],
+   "first": null,
+   "words": 24,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "unchanged",
+   "conditions": [
+    "tx_service"
+   ],
+   "reasons": [],
+   "first": null,
+   "words": 24,
+   "missing": []
+  }
+ },
+ {
+  "id": 45,
+  "repo": "Some_RPI-Pico_stuff",
+  "program": "HCSR04",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing"
+   ],
+   "first": "Missing in_base",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "unchanged",
+   "conditions": [],
+   "reasons": [],
+   "first": null,
+   "words": 19,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "unchanged",
+   "conditions": [],
+   "reasons": [],
+   "first": null,
+   "words": 19,
+   "missing": []
+  }
+ },
+ {
+  "id": 46,
+  "repo": "Some_RPI-Pico_stuff",
+  "program": "ledpanel",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing",
+    "side_width"
+   ],
+   "first": "Side-set bit 0: missing or invalid side-set window",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "cannot_run",
+   "conditions": [],
+   "reasons": [
+    "capacity",
+    "side_width"
+   ],
+   "first": "Side-set bit 2: mov    isr, ~null      side 4 has no carrier (no spare delay)",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "cannot_run",
+   "conditions": [],
+   "reasons": [
+    "capacity",
+    "side_width"
+   ],
+   "first": "Side-set bit 2: mov    isr, ~null      side 4 has no carrier (no spare delay)",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 47,
+  "repo": "Some_RPI-Pico_stuff",
+  "program": "onewire_read_byte",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing"
+   ],
+   "first": "Missing in_base",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "unchanged",
+   "conditions": [],
+   "reasons": [],
+   "first": null,
+   "words": 9,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "unchanged",
+   "conditions": [],
+   "reasons": [],
+   "first": null,
+   "words": 9,
+   "missing": []
+  }
+ },
+ {
+  "id": 48,
+  "repo": "Some_RPI-Pico_stuff",
+  "program": "onewire_reset",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "missing"
+   ],
+   "first": "Missing in_base",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "unchanged",
+   "conditions": [],
+   "reasons": [],
+   "first": null,
+   "words": 9,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "unchanged",
+   "conditions": [],
+   "reasons": [],
+   "first": null,
+   "words": 9,
+   "missing": []
+  }
+ },
+ {
+  "id": 49,
+  "repo": "Some_RPI-Pico_stuff",
+  "program": "pio_rotary_encoder",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "exec_data",
+    "missing"
+   ],
+   "first": "Missing in_base",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "exec_data"
+   ],
+   "first": "EXEC data needs host instruction translation",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "exec_data"
+   ],
+   "first": "EXEC data needs host instruction translation",
+   "words": null,
+   "missing": []
+  }
+ },
+ {
+  "id": 50,
+  "repo": "Some_RPI-Pico_stuff",
+  "program": "Z80_read",
+  "alone": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "input_width",
+    "missing"
+   ],
+   "first": "Reading 16 GPIO bits requires review of bits above six",
+   "words": null,
+   "missing": []
+  },
+  "settings": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "input_width"
+   ],
+   "first": "Reading 16 GPIO bits requires review of bits above six",
+   "words": null,
+   "missing": []
+  },
+  "no_c": {
+   "verdict": "needs_edits",
+   "conditions": [],
+   "reasons": [
+    "input_width"
+   ],
+   "first": "Reading 16 GPIO bits requires review of bits above six",
+   "words": null,
+   "missing": []
+  }
+ }
+]

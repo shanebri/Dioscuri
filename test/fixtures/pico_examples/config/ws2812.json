@@ -1,0 +1,4 @@
+{
+  "ws2812": {"side_base": 2, "initial_dirs": 4, "pull_threshold": 24},
+  "ws2812_parallel": {"out_base": 2, "out_count": 4, "initial_dirs": 60}
+}

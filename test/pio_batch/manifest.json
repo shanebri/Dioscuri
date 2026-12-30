@@ -1,0 +1,579 @@
+{
+ "rule": "All .pio programs in the listed repositories; drop word-for-word copies of the 36 official examples and of each other, debug variants, injected snippets, teaching demos and near-copies; then take one per repository in turn (order within a repository by SHA-256 of path:program) until 50. Chosen before the converter was run on any of them.",
+ "counts": {
+  "found": 153,
+  "unique_not_official": 119,
+  "excluded": {
+   "near-copy of another program in the same project": 15,
+   "debug variant": 4,
+   "PIO teaching demo, no external device": 13,
+   "snippet injected by host code, not a standalone program": 8
+  },
+  "eligible": 79,
+  "selected": 50
+ },
+ "repos": {
+  "Pico-DMX": {
+   "url": "https://github.com/jostlowe/Pico-DMX",
+   "commit": "c8ecde5a3267867a2cdcae0995fb8bd25f7280df",
+   "license_files": [
+    "LICENSE"
+   ]
+  },
+  "Pico-PIO-USB": {
+   "url": "https://github.com/sekigon-gonnoc/Pico-PIO-USB",
+   "commit": "619cbf2d22bb07fe57a8c728c0a3d17b055db9d3",
+   "license_files": [
+    "LICENSE"
+   ]
+  },
+  "PicoDVI": {
+   "url": "https://github.com/Wren6991/PicoDVI",
+   "commit": "dccd738bfa9af75badcb32acde3e41bd6a3fa30a",
+   "license_files": [
+    "LICENSE"
+   ]
+  },
+  "PicoVGA": {
+   "url": "https://github.com/Panda381/PicoVGA",
+   "commit": "e67d166f4fad72abee0b97d8d4b39e895dbb9762",
+   "license_files": []
+  },
+  "Some_RPI-Pico_stuff": {
+   "url": "https://github.com/GitJer/Some_RPI-Pico_stuff",
+   "commit": "0041b97507ccdcd8c5e186ca6720f67642f83ae5",
+   "license_files": [
+    "LICENSE"
+   ]
+  },
+  "arduino-pico": {
+   "url": "https://github.com/earlephilhower/arduino-pico",
+   "commit": "52b29ccd808f8e37c7ec104fd4dc453ee5c2d3c7",
+   "license_files": [
+    "LICENSE"
+   ]
+  },
+  "can2040": {
+   "url": "https://github.com/KevinOConnor/can2040",
+   "commit": "2988d4f11d8bff93f5a3d317fcd5e384a6aa3481",
+   "license_files": [
+    "COPYING"
+   ]
+  },
+  "debugprobe": {
+   "url": "https://github.com/raspberrypi/debugprobe",
+   "commit": "262f9625d75a2bad8d76cc228ee5e21ca3a64d3a",
+   "license_files": [
+    "LICENSE"
+   ]
+  },
+  "joybus-pio": {
+   "url": "https://github.com/JonnyHaystack/joybus-pio",
+   "commit": "3719b26ed21636c7fa3f34a5bb97803f42413278",
+   "license_files": [
+    "LICENSE"
+   ]
+  },
+  "logicanalyzer": {
+   "url": "https://github.com/gusmanb/logicanalyzer",
+   "commit": "4e88df784e4879c1f180456a72d71910dd15faf1",
+   "license_files": [
+    "LICENSE"
+   ]
+  },
+  "microphone-library-for-pico": {
+   "url": "https://github.com/ArmDeveloperEcosystem/microphone-library-for-pico",
+   "commit": "a837f633a6ad2bac268349df35d57e46e551f416",
+   "license_files": [
+    "LICENSE"
+   ]
+  },
+  "no-OS-FatFS-SD-SDIO-SPI-RPi-Pico": {
+   "url": "https://github.com/carlk3/no-OS-FatFS-SD-SDIO-SPI-RPi-Pico",
+   "commit": "d5e453404cdbfaa55ab30d285b6ab0b730e84a05",
+   "license_files": [
+    "LICENSE"
+   ]
+  },
+  "pico-dirtyJtag": {
+   "url": "https://github.com/phdussud/pico-dirtyJtag",
+   "commit": "5ee44962ee7550e4e657e4881a65aa32343ae07b",
+   "license_files": [
+    "LICENSE"
+   ]
+  },
+  "pico-extras": {
+   "url": "https://github.com/raspberrypi/pico-extras",
+   "commit": "52fd7a786ce47c989afeaee67e0c6aebee56ed2d",
+   "license_files": [
+    "LICENSE.TXT"
+   ]
+  },
+  "pico-rmii-ethernet": {
+   "url": "https://github.com/sandeepmistry/pico-rmii-ethernet",
+   "commit": "b1acd8084c273e79bf99c2f717fcf9f425b8ea37",
+   "license_files": [
+    "LICENSE"
+   ]
+  },
+  "pimoroni-pico": {
+   "url": "https://github.com/pimoroni/pimoroni-pico",
+   "commit": "536ba404f6f576cd177ffbda295e01af839d9e7a",
+   "license_files": [
+    "LICENSE"
+   ]
+  }
+ },
+ "programs": [
+  {
+   "id": 1,
+   "repo": "arduino-pico",
+   "file": "cores/rp2040/ccount.pio",
+   "program": "ccount",
+   "words": 2,
+   "sha256": "c2a12dc309e46dbb259f14445fcc67dc1bb936ed4ddf201be3576eee171b82bb",
+   "spdx": null
+  },
+  {
+   "id": 2,
+   "repo": "arduino-pico",
+   "file": "cores/rp2040/tone2.pio",
+   "program": "tone2",
+   "words": 6,
+   "sha256": "62c260bc544e1f7c07be3d5ac87c68f7f85651ed866c81c633bd03e945c2bde6",
+   "spdx": null
+  },
+  {
+   "id": 3,
+   "repo": "arduino-pico",
+   "file": "libraries/I2S/src/pio_i2s.pio",
+   "program": "pio_i2s_mclk",
+   "words": 2,
+   "sha256": "4f4e3e616678784283ab02c8d2f000e97059660aabebdff0bbebe6abbc6d4ab6",
+   "spdx": null
+  },
+  {
+   "id": 4,
+   "repo": "arduino-pico",
+   "file": "libraries/I2S/src/pio_i2s.pio",
+   "program": "pio_i2s_out_slave_16",
+   "words": 13,
+   "sha256": "4f4e3e616678784283ab02c8d2f000e97059660aabebdff0bbebe6abbc6d4ab6",
+   "spdx": null
+  },
+  {
+   "id": 5,
+   "repo": "arduino-pico",
+   "file": "libraries/Servo/src/servo.pio",
+   "program": "servo",
+   "words": 8,
+   "sha256": "ddd2325662b7a315f93b710088d81af48acd834f4972b3abdc40ad6a83f37e82",
+   "spdx": "BSD-3-Clause"
+  },
+  {
+   "id": 6,
+   "repo": "can2040",
+   "file": "pio/can2040.pio",
+   "program": "can2040",
+   "words": 32,
+   "sha256": "e91351e687c360e4873b774a3c1a6c472ba84fe6b52b0fdb789fb2942ea2bf4c",
+   "spdx": null
+  },
+  {
+   "id": 7,
+   "repo": "debugprobe",
+   "file": "src/autobaud.pio",
+   "program": "autobaud",
+   "words": 8,
+   "sha256": "5864533f9feeeaefd0d0b5cee2f39d73a6df9117dafb0380a38f79951a992e75",
+   "spdx": null
+  },
+  {
+   "id": 8,
+   "repo": "debugprobe",
+   "file": "src/probe.pio",
+   "program": "probe",
+   "words": 11,
+   "sha256": "faa13cfadb625816bdd785fcdc3d26dbbcf220528f85f765a6139d692e694cc4",
+   "spdx": null
+  },
+  {
+   "id": 9,
+   "repo": "joybus-pio",
+   "file": "src/joybus.pio",
+   "program": "joybus",
+   "words": 23,
+   "sha256": "032ea620fc031bc498d826137977747f83c534604966c8e616311c0bf1ff68cb",
+   "spdx": null
+  },
+  {
+   "id": 10,
+   "repo": "logicanalyzer",
+   "file": "Firmware/LogicAnalyzer/LogicAnalyzer.pio",
+   "program": "COMPLEX_CAPTURE",
+   "words": 9,
+   "sha256": "3a992a2e86612756e42fefb0668acc9b9c4c0538d4f9c77f86fa7f410fcb04aa",
+   "spdx": null
+  },
+  {
+   "id": 11,
+   "repo": "logicanalyzer",
+   "file": "Firmware/LogicAnalyzer/LogicAnalyzer.pio",
+   "program": "FAST_CAPTURE",
+   "words": 8,
+   "sha256": "3a992a2e86612756e42fefb0668acc9b9c4c0538d4f9c77f86fa7f410fcb04aa",
+   "spdx": null
+  },
+  {
+   "id": 12,
+   "repo": "logicanalyzer",
+   "file": "Firmware/LogicAnalyzer/LogicAnalyzer.pio",
+   "program": "POSITIVE_CAPTURE",
+   "words": 14,
+   "sha256": "3a992a2e86612756e42fefb0668acc9b9c4c0538d4f9c77f86fa7f410fcb04aa",
+   "spdx": null
+  },
+  {
+   "id": 13,
+   "repo": "logicanalyzer",
+   "file": "Firmware/LogicAnalyzer/LogicAnalyzer.pio",
+   "program": "POSITIVE_CAPTURE_MEASUREBURSTS",
+   "words": 17,
+   "sha256": "3a992a2e86612756e42fefb0668acc9b9c4c0538d4f9c77f86fa7f410fcb04aa",
+   "spdx": null
+  },
+  {
+   "id": 14,
+   "repo": "logicanalyzer",
+   "file": "Firmware/LogicAnalyzer_V2/LogicAnalyzer.pio",
+   "program": "BLAST_CAPTURE",
+   "words": 2,
+   "sha256": "b6b4086705b98b5ff0f8f2a3e3bdcfafb84d09dd7c590f00441d7ed5c64b34ae",
+   "spdx": null
+  },
+  {
+   "id": 15,
+   "repo": "microphone-library-for-pico",
+   "file": "src/pdm_microphone.pio",
+   "program": "pdm_microphone_data",
+   "words": 4,
+   "sha256": "56125b3d568aa656dbce628f6d42034e6f686f25ab58a98ea76ade3d5b12a848",
+   "spdx": "Apache-2.0"
+  },
+  {
+   "id": 16,
+   "repo": "no-OS-FatFS-SD-SDIO-SPI-RPi-Pico",
+   "file": "src/sd_driver/SDIO/rp2040_sdio.pio",
+   "program": "sdio_cmd_clk",
+   "words": 18,
+   "sha256": "4039524f496eb6aac08493f33b14e441fc08c48ee0bd89a39a6490efed6b0c3c",
+   "spdx": null
+  },
+  {
+   "id": 17,
+   "repo": "no-OS-FatFS-SD-SDIO-SPI-RPi-Pico",
+   "file": "src/sd_driver/SDIO/rp2040_sdio.pio",
+   "program": "sdio_data_rx",
+   "words": 5,
+   "sha256": "4039524f496eb6aac08493f33b14e441fc08c48ee0bd89a39a6490efed6b0c3c",
+   "spdx": null
+  },
+  {
+   "id": 18,
+   "repo": "no-OS-FatFS-SD-SDIO-SPI-RPi-Pico",
+   "file": "src/sd_driver/SDIO/rp2040_sdio.pio",
+   "program": "sdio_data_tx",
+   "words": 9,
+   "sha256": "4039524f496eb6aac08493f33b14e441fc08c48ee0bd89a39a6490efed6b0c3c",
+   "spdx": null
+  },
+  {
+   "id": 19,
+   "repo": "pico-dirtyJtag",
+   "file": "jtag.pio",
+   "program": "djtag_tdo",
+   "words": 7,
+   "sha256": "9e9c859aef5d63455e33f257c392926ba09d8563187486ffa5c9a661df25cf34",
+   "spdx": null
+  },
+  {
+   "id": 20,
+   "repo": "Pico-DMX",
+   "file": "extras/DmxInput.pio",
+   "program": "DmxInput",
+   "words": 11,
+   "sha256": "0580efc3fbb3d2790c1f3af11ad56f3127e08b65b44d46a9ca90498635879fbb",
+   "spdx": "BSD-3-Clause"
+  },
+  {
+   "id": 21,
+   "repo": "Pico-DMX",
+   "file": "extras/DmxOutput.pio",
+   "program": "DmxOutput",
+   "words": 7,
+   "sha256": "c29370da28b98110d626ac1f7354295bc507452c00a80e01aef9f6b20c850e71",
+   "spdx": "BSD-3-Clause"
+  },
+  {
+   "id": 22,
+   "repo": "pico-extras",
+   "file": "src/common/pico_scanvideo/scanvideo.pio",
+   "program": "video_24mhz_composable_default",
+   "words": 16,
+   "sha256": "ff074429b95377627cd852ab6dd5e52f9f6702b89576f80c0a29bb8a255ce5a6",
+   "spdx": "BSD-3-Clause"
+  },
+  {
+   "id": 23,
+   "repo": "pico-extras",
+   "file": "src/common/pico_scanvideo/scanvideo.pio",
+   "program": "video_24mhz_composable_raw1p_2cycle",
+   "words": 16,
+   "sha256": "ff074429b95377627cd852ab6dd5e52f9f6702b89576f80c0a29bb8a255ce5a6",
+   "spdx": "BSD-3-Clause"
+  },
+  {
+   "id": 24,
+   "repo": "pico-extras",
+   "file": "src/rp2_common/pico_audio_pwm/audio_pwm.pio",
+   "program": "pwm_one_bit_dither",
+   "words": 10,
+   "sha256": "cd505b1c1f0c3d38be0625bad46e46daf3f538679e3c83d4b67512bfd556b7c1",
+   "spdx": "BSD-3-Clause"
+  },
+  {
+   "id": 25,
+   "repo": "pico-extras",
+   "file": "src/rp2_common/pico_scanvideo_dpi/timing.pio",
+   "program": "video_htiming_states",
+   "words": 4,
+   "sha256": "d7d4379f6d7f1ffc954feea4265d0468e5c93dadd49f0602f9d446ac4f61b62b",
+   "spdx": "BSD-3-Clause"
+  },
+  {
+   "id": 26,
+   "repo": "pico-extras",
+   "file": "src/rp2_common/pico_sd_card/sd_card.pio",
+   "program": "sd_cmd_or_dat",
+   "words": 19,
+   "sha256": "d5b8ecb1c547120169117a97999efcd48c5d161e1112cc9df1c4b35a876955c3",
+   "spdx": "BSD-3-Clause"
+  },
+  {
+   "id": 27,
+   "repo": "Pico-PIO-USB",
+   "file": "src/usb_rx.pio",
+   "program": "usb_edge_detector",
+   "words": 17,
+   "sha256": "1d2452a528da1e439fefe31c1a858090b6f531fe94ab3f8d6d1d9edfc5aea9a6",
+   "spdx": null
+  },
+  {
+   "id": 28,
+   "repo": "Pico-PIO-USB",
+   "file": "src/usb_rx.pio",
+   "program": "usb_nrzi_decoder",
+   "words": 10,
+   "sha256": "1d2452a528da1e439fefe31c1a858090b6f531fe94ab3f8d6d1d9edfc5aea9a6",
+   "spdx": null
+  },
+  {
+   "id": 29,
+   "repo": "Pico-PIO-USB",
+   "file": "src/usb_tx.pio",
+   "program": "usb_tx_dpdm",
+   "words": 5,
+   "sha256": "1b2440280298f6f58dad0fea5589fa6a375097cdebae60fd5f0bc908004572d3",
+   "spdx": null
+  },
+  {
+   "id": 30,
+   "repo": "pico-rmii-ethernet",
+   "file": "src/rmii_ethernet_phy_rx.pio",
+   "program": "rmii_ethernet_phy_rx_data",
+   "words": 7,
+   "sha256": "ca43c8e7802e0c52b5ecb59af2c191c891882302e3adb6b949c663363529709a",
+   "spdx": "BSD-3-Clause"
+  },
+  {
+   "id": 31,
+   "repo": "pico-rmii-ethernet",
+   "file": "src/rmii_ethernet_phy_tx.pio",
+   "program": "rmii_ethernet_phy_tx_data",
+   "words": 1,
+   "sha256": "05688e79cf67e5ba34dc7d7fa0902cbdc86f17d131832ddd0d0dfb30f04a50e4",
+   "spdx": "BSD-3-Clause"
+  },
+  {
+   "id": 32,
+   "repo": "PicoDVI",
+   "file": "software/libdvi/dvi_serialiser.pio",
+   "program": "dvi_serialiser",
+   "words": 2,
+   "sha256": "60bc624f085a699d3b9613c5b5696ee0efcf47ffa9da48fa7c1f69e36a78958d",
+   "spdx": null
+  },
+  {
+   "id": 33,
+   "repo": "PicoDVI",
+   "file": "software/libdvi/tmds_encode_1bpp.pio",
+   "program": "tmds_encode_1bpp",
+   "words": 10,
+   "sha256": "fcdf68e76d74dbc5283aa9c0fffa1b443dfac207690c9a7798c51ec6f6e1dfc4",
+   "spdx": null
+  },
+  {
+   "id": 34,
+   "repo": "PicoVGA",
+   "file": "_picovga/vga.pio",
+   "program": "blacklayer",
+   "words": 11,
+   "sha256": "dd666a9c28aa5114498edee63ff2849d4f4250feda6c972fe4942e07a4697be7",
+   "spdx": null
+  },
+  {
+   "id": 35,
+   "repo": "PicoVGA",
+   "file": "_picovga/vga.pio",
+   "program": "keylayer",
+   "words": 13,
+   "sha256": "dd666a9c28aa5114498edee63ff2849d4f4250feda6c972fe4942e07a4697be7",
+   "spdx": null
+  },
+  {
+   "id": 36,
+   "repo": "PicoVGA",
+   "file": "_picovga/vga.pio",
+   "program": "monolayer",
+   "words": 16,
+   "sha256": "dd666a9c28aa5114498edee63ff2849d4f4250feda6c972fe4942e07a4697be7",
+   "spdx": null
+  },
+  {
+   "id": 37,
+   "repo": "PicoVGA",
+   "file": "_picovga/vga.pio",
+   "program": "rlelayer",
+   "words": 17,
+   "sha256": "dd666a9c28aa5114498edee63ff2849d4f4250feda6c972fe4942e07a4697be7",
+   "spdx": null
+  },
+  {
+   "id": 38,
+   "repo": "PicoVGA",
+   "file": "_picovga/vga.pio",
+   "program": "vga",
+   "words": 15,
+   "sha256": "dd666a9c28aa5114498edee63ff2849d4f4250feda6c972fe4942e07a4697be7",
+   "spdx": null
+  },
+  {
+   "id": 39,
+   "repo": "PicoVGA",
+   "file": "_picovga/vga.pio",
+   "program": "whitelayer",
+   "words": 10,
+   "sha256": "dd666a9c28aa5114498edee63ff2849d4f4250feda6c972fe4942e07a4697be7",
+   "spdx": null
+  },
+  {
+   "id": 40,
+   "repo": "pimoroni-pico",
+   "file": "drivers/encoder/encoder.pio",
+   "program": "encoder",
+   "words": 22,
+   "sha256": "2dd01028e759c166c6941efb57346d6bc55da33960dcfd0fe1f8c89ac0e5956f",
+   "spdx": null
+  },
+  {
+   "id": 41,
+   "repo": "pimoroni-pico",
+   "file": "drivers/hub75/hub75.pio",
+   "program": "hub75_row",
+   "words": 5,
+   "sha256": "a818dca2bbbf5dc2815137320bf18d33483c120b1432c2945f48ce56f4349f29",
+   "spdx": "BSD-3-Clause"
+  },
+  {
+   "id": 42,
+   "repo": "pimoroni-pico",
+   "file": "drivers/pwm/pwm_cluster.pio",
+   "program": "pwm_cluster",
+   "words": 6,
+   "sha256": "e7d61e0c84d6971a1cd05d971b4a9f7396a3b9fa15692509b94373df33126f51",
+   "spdx": null
+  },
+  {
+   "id": 43,
+   "repo": "pimoroni-pico",
+   "file": "drivers/st7789/st7789_parallel.pio",
+   "program": "st7789_parallel",
+   "words": 2,
+   "sha256": "f6eb89ac833bba7edc4d80e4037883805de7220d40399af0f6cba64a41c8360f",
+   "spdx": null
+  },
+  {
+   "id": 44,
+   "repo": "pimoroni-pico",
+   "file": "libraries/cosmic_unicorn/cosmic_unicorn.pio",
+   "program": "cosmic_unicorn",
+   "words": 24,
+   "sha256": "28f02bbe405480ffb1b02f76d10eb7c01bbd9c3887c4ce671c01c9a6456e4589",
+   "spdx": null
+  },
+  {
+   "id": 45,
+   "repo": "Some_RPI-Pico_stuff",
+   "file": "HCSR04/HCSR04.pio",
+   "program": "HCSR04",
+   "words": 19,
+   "sha256": "a764e7b28dc1942a6c33bca2a32a40cf3a85eb330988fcb6e938e98d9bcb3c09",
+   "spdx": null
+  },
+  {
+   "id": 46,
+   "repo": "Some_RPI-Pico_stuff",
+   "file": "ledpanel/ledpanel.pio",
+   "program": "ledpanel",
+   "words": 11,
+   "sha256": "3f4fc13a95c2113cd25e72b0101fbca280b1813153d11a4bcf37a044a42d8e19",
+   "spdx": null
+  },
+  {
+   "id": 47,
+   "repo": "Some_RPI-Pico_stuff",
+   "file": "Limited_1_wire/onewire.pio",
+   "program": "onewire_read_byte",
+   "words": 9,
+   "sha256": "15610d2e4fd633eee39bbf9c57d707a51489c4eca715129e214e3e7474117ad8",
+   "spdx": null
+  },
+  {
+   "id": 48,
+   "repo": "Some_RPI-Pico_stuff",
+   "file": "Limited_1_wire/onewire.pio",
+   "program": "onewire_reset",
+   "words": 9,
+   "sha256": "15610d2e4fd633eee39bbf9c57d707a51489c4eca715129e214e3e7474117ad8",
+   "spdx": null
+  },
+  {
+   "id": 49,
+   "repo": "Some_RPI-Pico_stuff",
+   "file": "Rotary_encoder/pio_rotary_encoder.pio",
+   "program": "pio_rotary_encoder",
+   "words": 24,
+   "sha256": "59b4e00643e4960d2424c7a3a1038dcdf0ff85966d2a2d6299481f9ef241de2b",
+   "spdx": null
+  },
+  {
+   "id": 50,
+   "repo": "Some_RPI-Pico_stuff",
+   "file": "Z80/Z80.pio",
+   "program": "Z80_read",
+   "words": 9,
+   "sha256": "f73c8bc84efc0a916fdd2a7f6efbbd032a182c211c7a3f3323fb49d0c7778767",
+   "spdx": null
+  }
+ ]
+}

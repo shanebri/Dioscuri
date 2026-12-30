@@ -1,0 +1,251 @@
+[
+ {
+  "case": "vga+blacklayer div1",
+  "passed": true,
+  "words": [
+   15,
+   11
+  ],
+  "shift": -2,
+  "clocks": 9500,
+  "base_changes": 74,
+  "layer_changes": 32
+ },
+ {
+  "case": "vga+blacklayer div2",
+  "passed": true,
+  "words": [
+   15,
+   11
+  ],
+  "shift": -3,
+  "clocks": 19000,
+  "base_changes": 75,
+  "layer_changes": 40
+ },
+ {
+  "case": "vga+blacklayer div3",
+  "passed": true,
+  "words": [
+   15,
+   11
+  ],
+  "shift": -4,
+  "clocks": 28500,
+  "base_changes": 74,
+  "layer_changes": 36
+ },
+ {
+  "case": "vga+whitelayer div1",
+  "passed": true,
+  "words": [
+   15,
+   10
+  ],
+  "shift": -2,
+  "clocks": 9500,
+  "base_changes": 74,
+  "layer_changes": 32
+ },
+ {
+  "case": "vga+whitelayer div2",
+  "passed": true,
+  "words": [
+   15,
+   10
+  ],
+  "shift": -3,
+  "clocks": 19000,
+  "base_changes": 75,
+  "layer_changes": 40
+ },
+ {
+  "case": "vga+whitelayer div3",
+  "passed": true,
+  "words": [
+   15,
+   10
+  ],
+  "shift": -4,
+  "clocks": 28500,
+  "base_changes": 74,
+  "layer_changes": 36
+ },
+ {
+  "case": "vga+keylayer div1",
+  "passed": true,
+  "words": [
+   15,
+   13
+  ],
+  "shift": -2,
+  "clocks": 9500,
+  "base_changes": 74,
+  "layer_changes": 40
+ },
+ {
+  "case": "vga+keylayer div2",
+  "passed": true,
+  "words": [
+   15,
+   13
+  ],
+  "shift": -3,
+  "clocks": 19000,
+  "base_changes": 75,
+  "layer_changes": 37
+ },
+ {
+  "case": "vga+keylayer div3",
+  "passed": true,
+  "words": [
+   15,
+   13
+  ],
+  "shift": -4,
+  "clocks": 28500,
+  "base_changes": 74,
+  "layer_changes": 31
+ },
+ {
+  "case": "vga+monolayer div1",
+  "passed": true,
+  "words": [
+   15,
+   16
+  ],
+  "shift": -2,
+  "clocks": 9500,
+  "base_changes": 74,
+  "layer_changes": 28
+ },
+ {
+  "case": "vga+monolayer div2",
+  "passed": true,
+  "words": [
+   15,
+   16
+  ],
+  "shift": -3,
+  "clocks": 19000,
+  "base_changes": 72,
+  "layer_changes": 32
+ },
+ {
+  "case": "vga+monolayer div3",
+  "passed": true,
+  "words": [
+   15,
+   16
+  ],
+  "shift": -4,
+  "clocks": 28500,
+  "base_changes": 76,
+  "layer_changes": 14
+ },
+ {
+  "case": "vga+rlelayer div1",
+  "passed": true,
+  "words": [
+   15,
+   17
+  ],
+  "shift": -2,
+  "clocks": 9500,
+  "base_changes": 74,
+  "layer_changes": 38
+ },
+ {
+  "case": "vga+rlelayer div2",
+  "passed": true,
+  "words": [
+   15,
+   17
+  ],
+  "shift": -3,
+  "clocks": 19000,
+  "base_changes": 75,
+  "layer_changes": 41
+ },
+ {
+  "case": "vga+rlelayer div3",
+  "passed": true,
+  "words": [
+   15,
+   17
+  ],
+  "shift": -4,
+  "clocks": 28500,
+  "base_changes": 74,
+  "layer_changes": 37
+ },
+ {
+  "case": "sd_clk+sd_cmd div4",
+  "passed": true,
+  "words": [
+   2,
+   19
+  ],
+  "shift": -1,
+  "clocks": 1040,
+  "command": "0x35802a3a2107",
+  "reply_word": "0x6b06c252"
+ },
+ {
+  "case": "sd_clk+sd_cmd div5",
+  "passed": true,
+  "words": [
+   2,
+   19
+  ],
+  "shift": -1,
+  "clocks": 1300,
+  "command": "0x35802a3a2107",
+  "reply_word": "0x6b06c252"
+ },
+ {
+  "case": "sd_clk+sd_cmd div125",
+  "passed": true,
+  "words": [
+   2,
+   19
+  ],
+  "shift": -1,
+  "clocks": 32500,
+  "command": "0x35802a3a2107",
+  "reply_word": "0x6b06c252"
+ },
+ {
+  "case": "usb low-speed receive x0.985",
+  "passed": true,
+  "words": [
+   18,
+   10
+  ],
+  "rate": 0.985,
+  "clocks": 4212,
+  "bytes": 12
+ },
+ {
+  "case": "usb low-speed receive x1.0",
+  "passed": true,
+  "words": [
+   18,
+   10
+  ],
+  "rate": 1.0,
+  "clocks": 4159,
+  "bytes": 12
+ },
+ {
+  "case": "usb low-speed receive x1.015",
+  "passed": true,
+  "words": [
+   18,
+   10
+  ],
+  "rate": 1.015,
+  "clocks": 4108,
+  "bytes": 12
+ }
+]

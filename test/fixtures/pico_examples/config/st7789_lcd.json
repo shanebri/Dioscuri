@@ -1,0 +1,3 @@
+{
+  "st7789_lcd": {"out_base": 2, "side_base": 3, "initial_dirs": 12}
+}
